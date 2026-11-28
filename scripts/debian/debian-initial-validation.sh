@@ -17,6 +17,28 @@
 #   - Systemd service health
 #   - APT sources, repository access, and available updates
 #
+# Setup (run once on the Debian host):
+#   Copy the script to the host, for example from the public repo:
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-initial-validation.sh
+#   or from your workstation:
+#     scp debian-initial-validation.sh <user>@<host>:~/scripts/
+#
+#   Make it executable:
+#     chmod +x debian-initial-validation.sh
+#
+#   If it was edited on Windows and fails with "bad interpreter" or
+#   "$'\r': command not found", strip the Windows line endings:
+#     sed -i 's/\r$//' debian-initial-validation.sh
+#
+# Usage:
+#   sudo ./debian-initial-validation.sh
+#
+#   Without chmod +x, run it through bash instead:
+#     sudo bash debian-initial-validation.sh
+#
+#   Run it with sudo. The SMART and APT repository checks need root
+#   and report failures without it.
+#
 # Note:
 #   Runtime output may contain environment-specific information
 #   such as hostnames, IP addresses, gateways, and repository URLs.

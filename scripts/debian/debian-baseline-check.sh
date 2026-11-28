@@ -7,10 +7,28 @@
 # Validates the standard Debian baseline and optionally performs
 # template-specific readiness checks.
 #
+# Setup (run once on the Debian host):
+#   Copy the script to the host, for example from the public repo:
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-baseline-check.sh
+#   or from your workstation:
+#     scp debian-baseline-check.sh <user>@<host>:~/scripts/
+#
+#   Make it executable:
+#     chmod +x debian-baseline-check.sh
+#
+#   If it was edited on Windows and fails with "bad interpreter" or
+#   "$'\r': command not found", strip the Windows line endings:
+#     sed -i 's/\r$//' debian-baseline-check.sh
+#
 # Usage:
-#   sudo bash debian-baseline-check.sh
-#   sudo bash debian-baseline-check.sh --template
-#   bash debian-baseline-check.sh --help
+#   sudo ./debian-baseline-check.sh
+#   sudo ./debian-baseline-check.sh --template
+#   ./debian-baseline-check.sh --help
+#
+#   Without chmod +x, run it through bash instead:
+#     sudo bash debian-baseline-check.sh
+#
+#   Root (sudo) is required for the checks. --help does not need it.
 #
 # Baseline mode validates:
 #   - Debian version and architecture
