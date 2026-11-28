@@ -1,0 +1,103 @@
+# LXC Bind Mounts
+
+## Overview
+
+How to give an LXC container access to a directory on a disk that the Proxmox host already manages, by bind-mounting that directory into the container. The host keeps control of the disk, the container's root disk stays small, and no device is passed through.
+
+Examples use an internal disk already configured as Proxmox directory storage `backup-disk`, mounted at `/mnt/pve/backup-disk`, and container `110`, which sees the share at `/srv/data`.
+
+## Find the Existing Mount
+
+The disk is already mounted for Proxmox, so don't format it or add another `/etc/fstab` entry. Find where it's mounted:
+
+```bash
+pvesm status
+cat /etc/pve/storage.cfg
+findmnt /mnt/pve/backup-disk
+```
+
+`findmnt` should show the disk's device and filesystem. If it shows nothing, the disk isn't mounted. Fix that before going further.
+
+Make sure Proxmox won't write to the root disk if the data disk ever fails to mount:
+
+```bash
+pvesm set backup-disk --is_mountpoint yes
+```
+
+With this set, Proxmox treats the storage as offline when the disk is missing, instead of recreating its folders on the root disk.
+
+## Create the Share Directory
+
+Create a dedicated directory beside Proxmox's own folders (`dump/`, `images/` and so on), never inside them:
+
+```bash
+mkdir /mnt/pve/backup-disk/ct-share
+```
+
+Only this directory is shared with the container. Proxmox's backups on the same disk stay out of the container's reach.
+
+Keeping the share in a subdirectory also protects against a missing disk. If the disk doesn't mount, `ct-share` doesn't exist, so the container fails to start instead of writing to the host's root disk.
+
+## Add the Mount to the Container
+
+With the container stopped:
+
+```bash
+pct set 110 -mp0 /mnt/pve/backup-disk/ct-share,mp=/srv/data
+```
+
+This adds `mp0: /mnt/pve/backup-disk/ct-share,mp=/srv/data` to `/etc/pve/lxc/110.conf`. Start the container and check from inside it:
+
+```bash
+findmnt /srv/data
+```
+
+## Set Ownership
+
+An unprivileged container's IDs are shifted on the host. With the default mapping, container UID/GID `1000` is host UID/GID `101000`, and container root is host `100000`. Custom mappings in the container config change these numbers.
+
+Find the account the service runs as, inside the container:
+
+```bash
+id <service-user>
+```
+
+Then, on the host, set ownership of the share directory only. Don't change ownership across the whole disk. For a service account with UID and GID `1000`:
+
+```bash
+chown 101000:101000 /mnt/pve/backup-disk/ct-share
+chmod 750 /mnt/pve/backup-disk/ct-share
+```
+
+Test access as the service account, inside the container:
+
+```bash
+runuser -u <service-user> -- touch /srv/data/test
+runuser -u <service-user> -- rm /srv/data/test
+```
+
+## Backups
+
+Proxmox's container backups don't include bind-mounted data. Only the container's root disk is backed up, so the files in `ct-share` need a separate backup job.
+
+The shared files and the Proxmox backups are on the same physical disk, so a copy from one to the other isn't an independent backup. If the disk fails, both are lost. Send at least one copy off the host, for example to `pbs-lab-01` or another site.
+
+## If the Disk Isn't Mounted Yet
+
+For a new data disk that isn't Proxmox storage yet, mount it on the host first, by UUID:
+
+```bash
+lsblk -f
+mkdir -p /mnt/data
+echo 'UUID=<disk-uuid> /mnt/data ext4 defaults 0 2' >> /etc/fstab
+mount -a
+findmnt /mnt/data
+```
+
+For a removable USB disk, add `nofail` to the mount options so the host still boots without it. Then create a share directory on it and continue from [Add the Mount to the Container](#add-the-mount-to-the-container).
+
+## Related Documentation
+
+- [Debian LXC Template](./proxmox-debian-lxc-template.md)
+- [Add Storage Configuration](./proxmox-add-storage-configuration.md)
+- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/pct.html)

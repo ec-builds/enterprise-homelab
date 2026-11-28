@@ -1,0 +1,159 @@
+# Debian LXC Template
+
+## Overview
+
+How to build a reusable Debian 13 LXC container template in Proxmox VE and deploy new containers from it. Containers suit small Linux services that don't need their own kernel, such as a file share, a utility host or a lightweight web service. They start in seconds and use far less memory than a VM.
+
+The process follows the [Debian VM Template](./proxmox-debian-vm-template.md), with two differences:
+
+- The template starts from a Proxmox container template, not the Debian installer.
+- Proxmox manages each container's hostname, network and DNS from the container's own settings, so those are set in the Proxmox UI after cloning, not inside Debian.
+
+```text
+Download CT template → Create CT → Apply baseline → Prepare → Convert to template
+                                                                      │
+                                                            Clone → Set identity → Deploy role
+```
+
+Mounting a host data disk into a container is covered separately in [LXC Bind Mounts](./proxmox-lxc-bind-mounts.md).
+
+## Template Settings
+
+These are fixed and belong to the template:
+
+| Setting | Value | Notes |
+|---|---|---|
+| CT ID | `9100` | Keep templates in a high ID range, separate from running guests |
+| Hostname | `debian13-lxc-template` | Generic. Each clone gets its own |
+| Template | Debian 13 standard | A Proxmox container template, not the Debian ISO |
+| Unprivileged | On | Container root maps to an unprivileged user on the host |
+| Nesting | On | Debian 13's systemd expects it and warns at startup without it. Also required for Docker inside a container |
+| Root disk | 8 GB on `local-lvm` | OS only. Data goes on a separate mount |
+| CPU | 2 cores | |
+| Memory | 1 GB, plus 1 GB swap | Raise per clone if the service needs it |
+| Network | `eth0` on `vmbr0`, DHCP, firewall on | Each clone gets a static address |
+| IPv6 | None | Unless the LAN uses IPv6 |
+
+## Download the Container Template
+
+On the node, go to **local → CT Templates → Templates**, search for `debian-13-standard`, and click **Download**.
+
+## Create the Container
+
+1. Select the node and click **Create CT**.
+2. **General:** CT ID `9100`, hostname `debian13-lxc-template`, **Unprivileged container** checked, and **Nesting** checked. Set a strong root password and paste your SSH public key.
+3. **Template:** select the Debian 13 standard template.
+4. **Disks:** 8 GB on `local-lvm`.
+5. **CPU:** 2 cores.
+6. **Memory:** 1024 MB memory, 1024 MB swap.
+7. **Network:** bridge `vmbr0`, firewall checked, IPv4 **DHCP**.
+8. **DNS:** use host settings.
+9. Confirm, then start the container.
+
+If you forgot nesting and the console shows `Systemd 257 detected. You may need to enable nesting`, stop the container, turn on **Options → Features → Nesting**, and start it again.
+
+## Apply the Baseline
+
+Open the container's **Console** and update it:
+
+```bash
+apt update
+apt full-upgrade -y
+```
+
+The container template only has `root`. Create your admin account and give it `sudo`:
+
+- [Linux User Management](../linux/linux-user-management.md)
+- [Configure sudo](../linux/linux-configure-sudo.md)
+
+Then install the [Debian Base System Configuration](../debian/debian-baseline.md) packages, **leaving out** the ones that don't work or don't apply in a container:
+
+| Skip | Why |
+|---|---|
+| `resolvconf` | Proxmox writes the container's `/etc/resolv.conf`. `resolvconf` would take it over |
+| `smartmontools` | The container can't see physical disks. Check disk health on the host |
+| `cifs-utils` | Unprivileged containers can't mount SMB shares. Mount the share on the host and bind-mount it in |
+| `qemu-guest-agent` | VMs only |
+
+```bash
+sudo apt install -y vim git curl wget htop tree bind9-dnsutils bash-completion rsync unzip ncdu ca-certificates
+```
+
+There is also no kernel, GRUB or time sync to manage. The container uses the host's kernel and clock.
+
+Confirm SSH works with your admin account and key before going on.
+
+## Prepare the Template
+
+Run the [Debian Baseline Check](../../../scripts/debian/debian-baseline-check.sh):
+
+```bash
+sudo ./debian-baseline-check.sh --template
+```
+
+The script was written for VMs, so expect it to flag `qemu-guest-agent` and the packages skipped above. Everything else should pass.
+
+Then remove machine-specific state:
+
+```bash
+sudo apt clean
+sudo truncate -s 0 /etc/machine-id
+sudo rm -f /var/lib/dbus/machine-id     # only if it's a regular file, not a symlink
+history -c
+```
+
+An empty `/etc/machine-id` is regenerated on each clone's first boot. Hostname and network settings don't need clearing, because Proxmox rewrites them for each clone.
+
+Keep the template general. Services, data, credentials and role-specific firewall rules belong on the clones.
+
+## Convert to Template
+
+1. Shut down the container.
+2. Right-click it and select **Convert to template**.
+
+## Deploy a Container
+
+1. Right-click `debian13-lxc-template` and select **Clone**.
+2. Choose **Full Clone**, a new CT ID and the new hostname, for example `utility-lab-01`.
+3. Before starting it, set the clone's identity under **Network** and **DNS**:
+
+| Setting | Example |
+|---|---|
+| IPv4 | Static `10.0.0.30/24`, outside the DHCP range |
+| Gateway | `10.0.0.1` |
+| DNS servers | `10.0.0.10`, `10.0.0.11` |
+
+4. Adjust CPU, memory and disk under **Resources** if the service needs more.
+5. Start the clone and install its service.
+
+## Validation
+
+On each new clone:
+
+```bash
+hostname                                  # the new hostname
+ip -4 addr show eth0                      # the static address
+getent hosts debian.org                   # DNS and internet access
+cat /etc/machine-id                       # not empty, and different from other clones
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub   # different from other clones
+```
+
+If two clones show the same SSH host key fingerprint, regenerate the keys on the newer one:
+
+```bash
+sudo rm /etc/ssh/ssh_host_*
+sudo dpkg-reconfigure openssh-server
+```
+
+Also confirm SSH login with your admin account before closing the console.
+
+## Updating the Template
+
+Don't edit the template in place. Clone it, update the clone, prepare it again, and convert it to a new template with a version number, for example `debian13-lxc-template-v2`. Keep the old one until the new one is proven. For a new Debian release, build a fresh template from the new container template.
+
+## Related Documentation
+
+- [Debian VM Template](./proxmox-debian-vm-template.md)
+- [LXC Bind Mounts](./proxmox-lxc-bind-mounts.md)
+- [Debian Base System Configuration](../debian/debian-baseline.md)
+- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/pct.html)

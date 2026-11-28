@@ -5,7 +5,7 @@ how-to steps, so each project doc can stay focused on what was built and why.
 
 | Category | Docs | Covers |
 |---|---|---|
-| Proxmox | 13 | Host build, networking, storage, VM templates, PCI passthrough, migration |
+| Proxmox | 15 | Host build, networking, storage, VM and LXC templates, bind mounts, PCI passthrough, migration |
 | Debian | 9 | Install, baseline, static IPs, Samba and SMB mounts |
 | Microsoft | 8 | Entra ID, Intune, Microsoft Graph |
 | Linux | 7 | Users, sudo, systemctl, filesystem, vi/vim |
