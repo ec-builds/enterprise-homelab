@@ -13,10 +13,10 @@ The disk is already mounted for Proxmox, so don't format it or add another `/etc
 ```bash
 pvesm status
 cat /etc/pve/storage.cfg
-findmnt /mnt/pve/backup-disk
+findmnt --mountpoint /mnt/pve/backup-disk
 ```
 
-`findmnt` should show the disk's device and filesystem. If it shows nothing, the disk isn't mounted. Fix that before going further.
+`findmnt --mountpoint` matches only that exact mount point, so it should show the disk's device and filesystem. If it shows nothing, the disk isn't mounted there. Fix that before going further.
 
 Make sure Proxmox won't write to the root disk if the data disk ever fails to mount:
 
@@ -28,15 +28,17 @@ With this set, Proxmox treats the storage as offline when the disk is missing, i
 
 ## Create the Share Directory
 
-Create a dedicated directory beside Proxmox's own folders (`dump/`, `images/` and so on), never inside them:
+Confirm the disk is mounted with the `findmnt --mountpoint` check above, then create a dedicated directory beside Proxmox's own folders (`dump/`, `images/` and so on), never inside them:
 
 ```bash
-mkdir /mnt/pve/backup-disk/ct-share
+mkdir -p /mnt/pve/backup-disk/ct-share
 ```
+
+Only create it while the disk is mounted. If `ct-share` were created while the disk was missing, it would land on the host's root filesystem and remove the protection described below.
 
 Only this directory is shared with the container. Proxmox's backups on the same disk stay out of the container's reach.
 
-Keeping the share in a subdirectory also protects against a missing disk. If the disk doesn't mount, `ct-share` doesn't exist, so the container fails to start instead of writing to the host's root disk.
+Keeping the share in a subdirectory also protects against a missing disk. If the disk doesn't mount, `ct-share` doesn't exist on the root filesystem, so the container fails to start instead of writing to the host's root disk.
 
 ## Add the Mount to the Container
 
@@ -49,7 +51,7 @@ pct set 110 -mp0 /mnt/pve/backup-disk/ct-share,mp=/srv/data
 This adds `mp0: /mnt/pve/backup-disk/ct-share,mp=/srv/data` to `/etc/pve/lxc/110.conf`. Start the container and check from inside it:
 
 ```bash
-findmnt /srv/data
+findmnt --mountpoint /srv/data
 ```
 
 ## Set Ownership
@@ -62,14 +64,14 @@ Find the account the service runs as, inside the container:
 id <service-user>
 ```
 
-Then, on the host, set ownership of the share directory only. Don't change ownership across the whole disk. For a service account with UID and GID `1000`:
+Then, on the host, set ownership of the share directory only. Don't change ownership across the whole disk. These commands assume the default unprivileged mapping and a service account with UID and GID `1000`. Adjust the numbers if either is different:
 
 ```bash
 chown 101000:101000 /mnt/pve/backup-disk/ct-share
 chmod 750 /mnt/pve/backup-disk/ct-share
 ```
 
-Test access as the service account, inside the container:
+Unprivileged bind mounts are a common source of permission errors, so always test access as the service account, inside the container:
 
 ```bash
 runuser -u <service-user> -- touch /srv/data/test
@@ -84,14 +86,32 @@ The shared files and the Proxmox backups are on the same physical disk, so a cop
 
 ## If the Disk Isn't Mounted Yet
 
-For a new data disk that isn't Proxmox storage yet, mount it on the host first, by UUID:
+For a new data disk that isn't Proxmox storage yet, mount it on the host first. These steps assume the disk is already formatted as ext4.
+
+Find its UUID and check it isn't already in `/etc/fstab`:
 
 ```bash
 lsblk -f
+grep <disk-uuid> /etc/fstab
+```
+
+Create the mount point, then open `/etc/fstab` in an editor and add one line for the disk:
+
+```bash
 mkdir -p /mnt/data
-echo 'UUID=<disk-uuid> /mnt/data ext4 defaults 0 2' >> /etc/fstab
+vi /etc/fstab
+```
+
+```text
+UUID=<disk-uuid> /mnt/data ext4 defaults 0 2
+```
+
+Reload systemd so it sees the change, then mount and check:
+
+```bash
+systemctl daemon-reload
 mount -a
-findmnt /mnt/data
+findmnt --mountpoint /mnt/data
 ```
 
 For a removable USB disk, add `nofail` to the mount options so the host still boots without it. Then create a share directory on it and continue from [Add the Mount to the Container](#add-the-mount-to-the-container).
