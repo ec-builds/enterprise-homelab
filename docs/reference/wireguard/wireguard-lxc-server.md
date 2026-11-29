@@ -36,6 +36,7 @@ Clone the [Debian LXC Template](../proxmox/proxmox-debian-lxc-template.md) as a 
 | Memory | 512 MB, plus 512 MB swap |
 | Disk | 4 to 8 GB |
 | IPv4 | Static `10.0.0.32/24`, gateway `10.0.0.1`, outside the DHCP range |
+| IPv6 | Static, left empty, unless the LAN uses IPv6 |
 
 The Proxmox kernel includes WireGuard, so nothing is needed on the host. To confirm:
 
@@ -131,6 +132,7 @@ The service is named after the interface, `wg-quick@wg0`, so searching for `wire
 |---|---|
 | Status | `systemctl status wg-quick@wg0` |
 | Restart after editing `wg0.conf` | `sudo systemctl restart wg-quick@wg0` |
+| Load peer changes without dropping connected devices | `sudo bash -c 'wg syncconf wg0 <(wg-quick strip wg0)'` |
 | Enabled at boot? | `systemctl is-enabled wg-quick@wg0` |
 | Logs | `journalctl -u wg-quick@wg0` |
 | Live peers and handshakes | `sudo wg show` |
@@ -168,13 +170,22 @@ The order of lines within a section doesn't matter, but each line must be in the
 | Tunnel | `AllowedIPs` | Use |
 |---|---|---|
 | Split | `10.0.0.0/24, 10.0.100.0/24` | Everyday access to the remote LAN. Other traffic uses the local internet connection |
-| Full | `0.0.0.0/0` | Public Wi-Fi and travel. All traffic is encrypted back to the site and leaves through its internet connection |
+| Full | `0.0.0.0/0, ::/0` | Public Wi-Fi and travel. All traffic is encrypted back to the site and leaves through its internet connection |
 
 A full tunnel only adds protection on an untrusted local network. On a trusted home network it moves your traffic onto the site's connection, which is slower and uses its bandwidth, without making it more private.
 
-Both can use the same keys. To make the full tunnel, copy the split tunnel's whole config, including `PrivateKey`, into a new empty tunnel, then change `AllowedIPs` to `0.0.0.0/0` and add `DNS = 10.0.0.10` so DNS goes through the tunnel too. Check that both tunnels show the same public key; a different one means the new tunnel still has the key the app generated. Activate only one at a time. The server needs no change.
+Both can use the same keys. To make the full tunnel, copy the split tunnel's whole config, including `PrivateKey`, into a new empty tunnel, then change `AllowedIPs` to `0.0.0.0/0, ::/0` and add `DNS = 10.0.0.10` so DNS goes through the tunnel too. Check that both tunnels show the same public key; a different one means the new tunnel still has the key the app generated. Activate only one at a time. The server needs no change.
 
 Give other devices, such as a phone, their own key pair and peer instead of reusing this one, so each can be revoked separately.
+
+### IPv6
+
+This build is IPv4-only: the tunnel, the NAT rule and the remote LAN have no IPv6. That's fine as long as full tunnels also capture IPv6:
+
+- **Full tunnel:** include `::/0` in `AllowedIPs`. Without it, a device on a network with IPv6, which includes most cellular networks, sends IPv6 traffic outside the tunnel. With it, IPv6 goes into the tunnel, finds no route out, and the device falls back to IPv4 through the tunnel.
+- **Split tunnel:** nothing needed, since only the remote LAN's IPv4 range goes through the tunnel.
+
+Adding real IPv6 inside the tunnel, with an IPv6 address on `wg0` and IPv6 NAT or routing, is only worth doing if the remote site's LAN and internet connection use IPv6.
 
 ## Forward the Port
 
@@ -212,7 +223,7 @@ Measure the tunnel with `iperf3`:
 
 ```bash
 # Inside the container
-sudo apt install -y iperf3
+sudo apt install -y --no-install-recommends iperf3
 iperf3 -s
 ```
 
@@ -223,7 +234,7 @@ iperf3 -c 10.0.100.1
 iperf3 -c 10.0.100.1 -R
 ```
 
-Stop the server with Ctrl+C when done. Run the same test over any old VPN to compare.
+If the install asks whether to start iperf3 as a daemon, choose **No**. Stop the server with Ctrl+C when done. Run the same test over any old VPN to compare.
 
 Read the per-second lines as well as the summary. A burst of retransmits (`Retr`) in the first few seconds is TCP finding the connection's limit and is normal. The steady rate after that is the real speed. A rate that stays flat at the same number, for example in the `-R` test, usually means that direction is capped by the internet plan's upload speed, not by WireGuard.
 
@@ -248,25 +259,15 @@ ping -c 5 10.0.0.1
 
 `tcpdump` should show only UDP packets between the Mac and the site's public IP on port 51821, and never `10.0.0.1` or ICMP. That's WireGuard's encrypted traffic. These captures show both public IPs, so don't share them unedited.
 
+## Back Up and Rebuild
+
+The container's normal Proxmox backup covers everything WireGuard needs: `/etc/wireguard/wg0.conf`, which includes every peer, and `server.key`. Restoring that backup brings the server back with the same keys, so existing devices reconnect without any change.
+
+If you rebuild from scratch instead, copy `server.key` and `wg0.conf` back into the new container. Generating a new server key means updating the `PublicKey` in every device's config.
+
 ## Add Another Device
 
-1. Generate its keys on the device, or on the server for a phone:
-
-```bash
-# Inside the container, as root, in /etc/wireguard
-wg genkey | tee phone.key | wg pubkey > phone.pub
-```
-
-2. Add a `[Peer]` block to `wg0.conf` with its public key and the next free address, for example `10.0.100.3/32`, then restart `wg-quick@wg0`.
-3. For a phone, write its client config to a file and show it as a QR code to scan in the WireGuard app:
-
-```bash
-qrencode -t ansiutf8 < phone.conf
-```
-
-Delete the phone's key files from the server afterwards.
-
-To revoke a device, delete its `[Peer]` block and restart the service.
+Each device gets its own key pair and peer. See [WireGuard: Add a Peer](./wireguard-add-peer.md) for adding a device by QR code or with keys made on the device, and for removing one.
 
 ## Security
 
@@ -281,13 +282,17 @@ To revoke a device, delete its `[Peer]` block and restart the service.
 | Problem | Likely cause |
 |---|---|
 | No handshake in `wg show` | Port forward missing or not UDP, wrong `Endpoint`, an ISP or second router in front, or a wrong public key |
-| Handshake works, but nothing past the server responds | IP forwarding off, or the NAT rule missing. Check `sysctl net.ipv4.ip_forward` and `sudo iptables -t nat -L POSTROUTING` |
+| Handshake works, but nothing past the server responds | IP forwarding off, or the NAT rule missing. Check `cat /proc/sys/net/ipv4/ip_forward` and `sudo iptables -t nat -L POSTROUTING -n -v` |
+| Connection stops after the router reboots or the site's public IP changes | Wait for dynamic DNS to update, then reconnect. `PersistentKeepalive` reconnects on its own once the name resolves to the new address |
+| Small requests work, but large pages, file copies or SSH sessions stall | The tunnel's packet size is too big for the path. Add `MTU = 1380` under `[Interface]` on the device |
+| IPv6 sites bypass a full tunnel | `::/0` is missing from `AllowedIPs` |
 | Some LAN addresses unreachable | The Mac's own network uses the same subnet as the remote LAN |
 | **DNS resolution failure** when activating the tunnel | The `Endpoint` hostname is misspelled or still a placeholder, or the Mac's DNS is unreachable, for example after disconnecting another VPN. Test with `dig +short <ddns-hostname>` |
 | Names inside the site don't resolve | Add `DNS = 10.0.0.10` to the Mac config, or use IP addresses |
 
 ## Related Documentation
 
+- [WireGuard: Add a Peer](./wireguard-add-peer.md)
 - [Debian LXC Template](../proxmox/proxmox-debian-lxc-template.md)
 - [Naming Conventions](../../standards/naming-conventions.md)
 - [WireGuard quick start](https://www.wireguard.com/quickstart/)
