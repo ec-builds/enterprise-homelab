@@ -18,6 +18,10 @@ Migrate existing WireGuard remote access from the ASUS router to OPNsense while 
 6. Migrate clients in stages and document the cutover.
 7. Reduce the ASUS WireGuard service to break-glass use and document its access scope.
 
+## Interim Container
+
+Until OPNsense is deployed, a WireGuard server in an LXC container provides faster remote access that doesn't depend on the ASUS router; see [WireGuard in an LXC Container](./05-wireguard-lxc-server.md). It runs on its own external port alongside the ASUS WireGuard. Peers move from it to OPNsense during this migration, and the container is retired once they have.
+
 ## Target Configuration
 
 | Parameter | Configuration |

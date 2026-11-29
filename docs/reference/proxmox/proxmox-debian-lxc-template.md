@@ -32,7 +32,7 @@ These are fixed and belong to the template:
 | CPU | 2 cores | |
 | Memory | 1 GB, plus 1 GB swap | Raise per clone if the service needs it |
 | Network | `eth0` on `vmbr0`, DHCP, firewall on | Each clone gets a static address |
-| IPv6 | None | Unless the LAN uses IPv6 |
+| IPv6 | Static, left empty | Unless the LAN uses IPv6. DHCP here makes the container try IPv6 first when the LAN doesn't route it |
 
 ## Download the Container Template
 
@@ -87,6 +87,12 @@ sudo apt install -y vim git curl wget htop tree bind9-dnsutils bash-completion r
 ```
 
 There is also no kernel, GRUB or time sync to manage. The container uses the host's kernel and clock.
+
+In an unprivileged container, `ping` fails for normal users with `Operation not permitted`, because it lacks the raw-socket permission. Use `sudo ping`, or fix it once in the template so every clone inherits it:
+
+```bash
+sudo setcap cap_net_raw+p /bin/ping
+```
 
 Confirm SSH works with your admin account and key before going on.
 
