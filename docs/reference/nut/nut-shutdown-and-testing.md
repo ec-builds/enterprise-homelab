@@ -172,8 +172,56 @@ systemctl restart nut-monitor
 Run tests with the battery near full charge. Watch events live on the server during each test:
 
 ```bash
-journalctl -f -t upssched -t nut-notify -u nut-monitor
+journalctl -f | grep -iE 'ups|nut|discord'
 ```
+
+`upsmon` logs each power event (`on battery`, `on line power`). `upssched` doesn't log starting or cancelling a timer unless debug logging is on, so check the timer directly with `pgrep -a upssched` (see [Timer Check](#timer-check-no-power-loss)). Don't combine `-t` and `-u` filters in one `journalctl` command: they must all match, so most lines are hidden.
+
+### Timer Check (No Power Loss)
+
+Proves that `upssched` starts, cancels, and fires a timer without unplugging anything. It uses a separate config folder (`NUT_CONFPATH`) with a 20-second timer whose command only writes a log line, so nothing can shut down. Run as root on the server.
+
+```bash
+mkdir -p /tmp/nuttest
+cat > /tmp/nuttest/upssched.conf <<'CONF'
+CMDSCRIPT /tmp/nuttest/cmd.sh
+PIPEFN /tmp/nuttest/upssched.pipe
+LOCKFN /tmp/nuttest/upssched.lock
+AT ONBATT * START-TIMER test-timer 20
+AT ONLINE * CANCEL-TIMER test-timer
+CONF
+printf '#!/bin/sh\nlogger -t upssched-test "timer fired: $1"\n' > /tmp/nuttest/cmd.sh
+chmod 755 /tmp/nuttest/cmd.sh
+chown -R nut:nut /tmp/nuttest
+```
+
+Cancel: start the timer, cancel it after 5 seconds, and wait past 20 seconds. Nothing should be logged:
+
+```bash
+sudo -u nut env NUT_CONFPATH=/tmp/nuttest NOTIFYTYPE=ONBATT UPSNAME=ups@localhost /sbin/upssched
+sleep 5
+sudo -u nut env NUT_CONFPATH=/tmp/nuttest NOTIFYTYPE=ONLINE UPSNAME=ups@localhost /sbin/upssched
+sleep 30
+journalctl -t upssched-test --since "-2min" --no-pager
+```
+
+Fire: start the timer and don't cancel it. One `timer fired: test-timer` line should appear after 20 seconds:
+
+```bash
+sudo -u nut env NUT_CONFPATH=/tmp/nuttest NOTIFYTYPE=ONBATT UPSNAME=ups@localhost /sbin/upssched
+sleep 30
+journalctl -t upssched-test --since "-1min" --no-pager
+```
+
+Clean up:
+
+```bash
+pkill -u nut -x upssched
+rm -rf /tmp/nuttest
+pgrep -a upssched
+```
+
+Never run these commands without `NUT_CONFPATH=/tmp/nuttest`: against the real config, an `ONBATT` with no matching `ONLINE` starts the real commit timer and shuts the lab down. If that happens, `pkill -u nut -x upssched` stops it.
 
 ### Test 1: Alerts
 
@@ -184,9 +232,11 @@ journalctl -f -t upssched -t nut-notify -u nut-monitor
 ### Test 2: Cancel
 
 1. Unplug the UPS and note the time.
-2. `ONBATT` alert, and the log shows the `commit-shutdown` timer starting.
+2. `ONBATT` alert, and `upsmon` logs `on battery`. `pgrep -a upssched` shows the timer daemon running.
 3. Plug it back in after about 3 minutes, before the 300-second commit point.
-4. `ONLINE` alert, the log shows the timer cancelled, and nothing shuts down.
+4. `ONLINE` alert and `on line power` in the log. Wait until well past the 300-second mark: nothing shuts down, and `upsc -c ups@localhost` still lists every client.
+
+The log can't show the cancel itself. Run the [Timer Check](#timer-check-no-power-loss) to prove the cancel works.
 
 ### Test 3: Full Sequence
 
@@ -195,10 +245,10 @@ A real shutdown of the whole lab. Pick a time when an outage of 15 to 20 minutes
 1. Shorten the commit timer to 120 seconds (see [Changing the Commit Timer](#changing-or-pausing-the-commit-timer)).
 2. Unplug the UPS and note the time.
 3. At about 2 minutes: the forced-shutdown message on Discord, and every client starts shutting down.
-4. Time how long each Proxmox node takes to power off. All must be off before the UPS cuts its outlets, 240 seconds after the server's final step.
+4. Time how long each Proxmox node and the backup server take to power off. All must be off before the UPS cuts its outlets, 240 seconds after the server's final step.
 5. The server shuts down, then the UPS cuts its outlets.
 6. Plug the UPS back in. After the on delay (300 seconds), the outlets come back on and every machine boots.
-7. Check recovery: all five NUT clients connected (`upsc -c ups@localhost`), the Proxmox cluster quorate, VMs running, and the DCs with no unclean-shutdown events.
+7. Check recovery: all six NUT clients connected (`upsc -c ups@localhost`), the Proxmox cluster quorate, VMs running, and the DCs with no unclean-shutdown events.
 8. Set the commit timer back to 300 seconds.
 
 ### Test 4: Power Returns Mid-Sequence
@@ -229,7 +279,8 @@ Needs the `upsadmin` login (see [NUT Users](./nut-server-installation.md#nut-use
 | Date | Test | Result | Notes |
 |---|---|---|---|
 | Nov 2026 | Test 1: Alerts | ✅ Passed | `ONBATT` within seconds, `ONLINE` on plug-in. Charge reading fell to about 76% during the test |
-| | Test 2: Cancel | Pending | |
+| Nov 29, 2026 | Test 2: Cancel | ✅ Passed | Unplugged 3 minutes. `ONBATT` and `ONLINE` alerts arrived, nothing shut down, all clients stayed connected. Timer Check: timer started, cancel logged nothing, uncancelled timer fired at 20 seconds |
+| Nov 29, 2026 | Runtime observation | Note | Runtime estimate fell from 48 to 35 minutes in 3 minutes on battery at 16% load, partly the estimate re-calibrating. To be confirmed by the runtime check at full charge |
 | | Test 3: Full sequence | Pending | Node shutdown times to be measured against the 240-second off delay |
 | | Test 4: Power returns mid-sequence | Pending | |
 | | Runtime check | Pending | |

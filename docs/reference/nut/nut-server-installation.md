@@ -311,7 +311,7 @@ Create `/etc/nut/nut-firewall.nft` and `/etc/systemd/system/nut-firewall.service
 
 ```bash
 # REPLACE with the real client addresses before running
-ALLOWED="<prox-lab-01-ip>, <prox-lab-02-ip>, <prox-lab-03-ip>, <nas-ip>"
+ALLOWED="<prox-lab-01-ip>, <prox-lab-02-ip>, <prox-lab-03-ip>, <pbs-lab-01-ip>, <nas-ip>"
 
 sudo tee /etc/nut/nut-firewall.nft >/dev/null <<EOF
 table inet nut_filter {

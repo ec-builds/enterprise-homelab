@@ -40,7 +40,9 @@ Setup steps: [NUT Server Installation](../../docs/reference/nut/nut-server-insta
 - [x] Step 3 on `monitor-lab-02`: commit timer (`upssched`, 5 min), forced shutdown, UPS outlet delays (240/300), check `nutshutdown` hook
 - [x] Power-on after an outage: VMs `onboot`, Proxmox BIOS, DSM, `monitor-lab-02` auto power-on
 - [x] Step 4: NUT clients on `prox-lab-01`–`03` and the Synology
-- [ ] Test 2: cancel test (unplug about 3 min, nothing shuts down)
+- [x] Test 2: cancel test (unplug about 3 min, nothing shuts down), plus the no-power-loss Timer Check
+- [x] Add the backup server as a NUT client (sixth client)
+- [ ] Backup server BIOS: AC Recovery set to Power On
 - [ ] Test 3: full sequence with a 2-minute timer, all systems down, outlets cycle, all systems back
 - [ ] Battery check at full charge: timed runtime check and quick battery test
 - [x] Write `nut-shutdown-and-testing.md` and `nut-client-setup.md` (test results added as tests are run)

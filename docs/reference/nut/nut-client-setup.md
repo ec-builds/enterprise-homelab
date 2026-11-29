@@ -9,6 +9,7 @@ Server: [NUT Server Installation](./nut-server-installation.md). Shutdown sequen
 | Client | Type | Login | Method |
 |---|---|---|---|
 | `prox-lab-01`, `prox-lab-02`, `prox-lab-03` | Proxmox VE (Debian) | `upsmon_remote` (`secondary`) | `nut-client` package |
+| `pbs-lab-01` | Proxmox Backup Server (Debian) | `upsmon_remote` (`secondary`) | `nut-client` package |
 | `nas-lab` | Synology DSM | `monuser` (fixed by DSM) | DSM UPS settings |
 
 Before adding a client:
@@ -16,7 +17,7 @@ Before adding a client:
 - Its address is allowed by the server's firewall (see [Restrict Network Access](./nut-server-installation.md#7-restrict-network-access)).
 - Use the server's **IP address**, not its hostname. During an outage the domain controllers, which provide DNS, may already be shutting down.
 
-## Debian and Proxmox
+## Debian, Proxmox VE and Proxmox Backup Server
 
 Run as root on each node. Do one node first and check it before the others.
 
@@ -56,6 +57,8 @@ Expected:
 - The journal shows `UPS: ups@<nut-server-ip> (secondary) (power value 1)` and no `Connection refused` or `access denied`.
 
 `upsnotify` lines about libsystemd and the watchdog are harmless.
+
+On Proxmox Backup Server, `nut-client` installs from the Debian repositories, so a failing enterprise repo during `apt update` doesn't block it. A backup or garbage-collection job running at shutdown is stopped and runs again on its next schedule.
 
 On a Proxmox node, shutting the host down also shuts down its VMs, so VMs need no NUT client. VMs that should come back after an outage need `onboot: 1`:
 
@@ -99,6 +102,7 @@ Lists every connected client, for example:
 <prox-lab-01-ip>
 <prox-lab-02-ip>
 <prox-lab-03-ip>
+<pbs-lab-01-ip>
 127.0.0.1
 ```
 
