@@ -58,8 +58,8 @@ cat > /etc/nut/discord.sh <<'SCRIPT'
 #!/bin/sh
 WEBHOOK=$(cat /etc/nut/discord-webhook)
 MSG="[$(hostname)] $1"
-curl -fsS -m 10 -H "Content-Type: application/json" \
-  -d "{\"content\": \"$MSG\"}" "$WEBHOOK" >/dev/null \
+jq -n --arg c "$MSG" '{content: $c}' |
+  curl -fsS -m 10 -H "Content-Type: application/json" -d @- "$WEBHOOK" >/dev/null \
   || logger -t nut-notify "Discord notification failed: $MSG"
 SCRIPT
 

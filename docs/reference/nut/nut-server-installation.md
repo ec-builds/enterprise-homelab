@@ -373,13 +373,15 @@ unset WEBHOOK
 
 Create `/etc/nut/discord.sh` and `/etc/nut/notify.sh` (owner `root:nut`, mode `750`):
 
+`jq` builds the JSON so quotes, backslashes and line breaks in a message are escaped. Pasting the message into the JSON by hand breaks on those characters, and Discord rejects the alert.
+
 ```bash
 sudo tee /etc/nut/discord.sh >/dev/null <<'EOF'
 #!/bin/sh
 WEBHOOK=$(cat /etc/nut/discord-webhook)
 MSG="[$(hostname)] $1"
-curl -fsS -m 10 -H "Content-Type: application/json" \
-  -d "{\"content\": \"$MSG\"}" "$WEBHOOK" >/dev/null \
+jq -n --arg c "$MSG" '{content: $c}' |
+  curl -fsS -m 10 -H "Content-Type: application/json" -d @- "$WEBHOOK" >/dev/null \
   || logger -t nut-notify "Discord notification failed: $MSG"
 EOF
 
@@ -391,7 +393,7 @@ EOF
 
 sudo chown root:nut /etc/nut/discord.sh /etc/nut/notify.sh
 sudo chmod 750 /etc/nut/discord.sh /etc/nut/notify.sh
-which curl    # the scripts need curl
+which curl jq    # the scripts need curl and jq (apt install -y jq)
 ```
 
 Add the notification lines to `/etc/nut/upsmon.conf`, then restart `nut-monitor`:
