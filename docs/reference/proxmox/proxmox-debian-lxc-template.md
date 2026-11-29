@@ -61,6 +61,13 @@ apt update
 apt full-upgrade -y
 ```
 
+Set the time zone. Containers start in UTC, so without this, logs and file times in the container are hours off from the host:
+
+```bash
+timedatectl set-timezone America/Los_Angeles
+timedatectl
+```
+
 The container template only has `root`. Create your admin account and give it `sudo`:
 
 - [Linux User Management](../linux/linux-user-management.md)
