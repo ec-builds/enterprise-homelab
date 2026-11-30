@@ -9,7 +9,7 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | Debian | 9 | Install, baseline, static IPs, Samba and SMB mounts |
 | Microsoft | 8 | Entra ID, Intune, Microsoft Graph |
 | Linux | 8 | Users, sudo, systemctl, filesystem, vi/vim, rsync |
-| Windows | 7 | Domain controllers, DNS, DHCP failover, robocopy |
+| Windows | 8 | Domain controllers, DNS, DHCP failover, domain time sync, robocopy |
 | WireGuard | 2 | VPN server in an LXC container, adding and removing peers, port forwarding, speed testing |
 | UrBackup | 2 | Server in an LXC container, Windows clients, file and image restores |
 | AdGuard | 2 | Native install on Debian, configuration, troubleshooting, upgrades |

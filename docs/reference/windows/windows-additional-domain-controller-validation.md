@@ -555,3 +555,9 @@ The additional domain controller can be considered successfully validated when:
 - Domain controller and DNS diagnostics complete without significant failures
 
 The extended validation procedure does not need to be performed for every routine health check. Its primary value is during initial deployment, significant infrastructure changes, troubleshooting, documentation, and hands-on study of Active Directory replication and redundancy.
+
+## Related Documentation
+
+- [Windows Server Domain Controller Promotion](./windows-server-domain-controller-promotion.md)
+- [Windows Server DNS Validation](./windows-server-DNS-validation.md)
+- [Windows Server Domain Time Sync](./windows-server-domain-time-sync.md): check that the new domain controller follows the PDC emulator (`w32tm /query /source`)

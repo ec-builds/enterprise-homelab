@@ -167,3 +167,4 @@ The lab produced a working two-domain-controller Active Directory environment wi
 - [Windows Server DNS Validation](../../docs/reference/windows/windows-server-DNS-validation.md)
 - [Additional Domain Controller Validation](../../docs/reference/windows/windows-additional-domain-controller-validation.md)
 - [Windows Server DHCP Deployment and Failover](../../docs/reference/windows/windows-server-DHCP-deployment-and-failover.md)
+- [Windows Server Domain Time Sync](../../docs/reference/windows/windows-server-domain-time-sync.md)

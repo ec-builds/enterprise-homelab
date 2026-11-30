@@ -141,8 +141,11 @@ netdom query fsmo
 
 For an additional domain controller, continue with [Additional Domain Controller Validation](./windows-additional-domain-controller-validation.md).
 
+After the first domain controller is promoted, point the PDC emulator at external NTP servers: [Windows Server Domain Time Sync](./windows-server-domain-time-sync.md).
+
 ## Related Documentation
 
 - [Additional Domain Controller Validation](./windows-additional-domain-controller-validation.md)
 - [Windows Server DNS Validation](./windows-server-DNS-validation.md)
+- [Windows Server Domain Time Sync](./windows-server-domain-time-sync.md)
 - [Windows VM Templates](../proxmox/proxmox-windows-vm-template.md)
