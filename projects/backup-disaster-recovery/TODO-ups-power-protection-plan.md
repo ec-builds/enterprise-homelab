@@ -25,26 +25,28 @@ The lab runs on one CyberPower CP1500PFCLCD UPS, which can signal only one machi
 |---|---|
 | NUT server on `monitor-lab-02` | 🟢 Running. The driver reads the UPS, and `upsc` reports status, load and runtime |
 | Measured load and runtime | About 15% load (about 150 W of 1,000 W) with about 53 minutes of runtime at full charge (Nov 2026) |
-| Shutdown behavior | Live, not yet tested: after 5 minutes on battery, every system shuts down and the UPS power-cycles its outlets |
-| Firewall | 🟢 Port `3493/TCP` limited to the Proxmox nodes and the NAS |
+| Shutdown behavior | 🟢 Tested Nov 29, 2026: after 5 minutes on battery every system shuts down cleanly, the UPS cuts its outlets, and they stay off until wall power returns |
+| Firewall | 🟢 Port `3493/TCP` limited to the Proxmox nodes, the backup server and the NAS |
 | Discord alerts | 🟢 Tested: unplugging the UPS sent `ONBATT` within seconds, and plugging it back in sent `ONLINE` |
-| Battery | Charge reading dropped to about 76% during the alert test, which is steep for a two-month-old battery. The reading is voltage-based, so a timed runtime check and the UPS quick test are planned at full charge |
-| Clients | 🟢 `prox-lab-01`, `prox-lab-02`, `prox-lab-03` and the Synology connected to the NUT server and reading the UPS |
-| Commit timer, forced shutdown, outlet power-cycle | 🟡 Configured, not yet tested: 5-minute timer on `monitor-lab-02`, and the UPS accepted the outlet delays (off 240 s after the command, back on 300 s after power returns) |
+| Battery | 🟢 UPS quick test passed at full charge (Nov 29, 2026). The charge reading drops steeply at first because it's voltage-based; a timed runtime check is still planned |
+| Clients | 🟢 `prox-lab-01`, `prox-lab-02`, `prox-lab-03`, the backup server and the Synology connected to the NUT server and reading the UPS |
+| Commit timer, forced shutdown, outlet power-cycle | 🟢 Tested: 5-minute timer on `monitor-lab-02`; outlets off 240 s after the command and back on when power returns (`ondelay = 0`, needed on CyberPower). See [test results](../../docs/reference/nut/nut-shutdown-and-testing.md#results) |
 | Power-on after an outage | 🟢 VMs set to start at boot, Proxmox BIOS restore-on-AC-power-loss set, DSM auto restart on, and `monitor-lab-02` auto power-on set and tested (see [Mac Mini Auto Power-On Under Linux](../../docs/reference/mac/mac-linux-auto-power-on.md)) |
 
 Setup steps: [NUT Server Installation](../../docs/reference/nut/nut-server-installation.md).
 
 ### Resume Here
 
-- [x] Step 3 on `monitor-lab-02`: commit timer (`upssched`, 5 min), forced shutdown, UPS outlet delays (240/300), check `nutshutdown` hook
+- [x] Step 3 on `monitor-lab-02`: commit timer (`upssched`, 5 min), forced shutdown, UPS outlet delays (240/0), check `nutshutdown` hook
 - [x] Power-on after an outage: VMs `onboot`, Proxmox BIOS, DSM, `monitor-lab-02` auto power-on
 - [x] Step 4: NUT clients on `prox-lab-01`–`03` and the Synology
 - [x] Test 2: cancel test (unplug about 3 min, nothing shuts down), plus the no-power-loss Timer Check
 - [x] Add the backup server as a NUT client (sixth client)
-- [ ] Backup server BIOS: AC Recovery set to Power On
-- [ ] Test 3: full sequence with a 2-minute timer, all systems down, outlets cycle, all systems back
-- [ ] Battery check at full charge: timed runtime check and quick battery test
+- [x] Backup server BIOS: AC Recovery set to Power On
+- [x] Test 3: full sequence with a 2-minute timer, all systems down, outlets cycle, all systems back (passed on run 2 after setting `ondelay = 0`)
+- [ ] Test 4: power returns mid-sequence
+- [x] Battery quick test at full charge (passed)
+- [ ] Runtime check at full charge (about 10 minutes on battery)
 - [x] Write `nut-shutdown-and-testing.md` and `nut-client-setup.md` (test results added as tests are run)
 
 ## Target Configuration
@@ -117,6 +119,6 @@ Stopping the NUT services leaves every machine running as before. The UPS still 
 
 ## Implementation Notes
 
-- The `usbhid-ups` driver supports this UPS. Its outlet off/on delays need a real test before the sequence is trusted.
+- The `usbhid-ups` driver supports this UPS. On CyberPower, `ondelay` counts from the shutdown command and ignores wall power, so it's set to `0` (outlets on when power returns). `offdelay` must be a multiple of 60.
 - `upssched` on the NUT server handles the commit timer. Clients only react to the server's forced shutdown or to low battery.
 - NUT event notifications go to Discord through the secondary monitoring webhook on `monitor-lab-02`.

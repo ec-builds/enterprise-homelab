@@ -440,11 +440,15 @@ sudo tee -a /etc/nut/upsd.users >/dev/null <<EOF
 
 [upsadmin]
     password = $ADMIN_PW
-    instcmds = test.battery.start.quick, test.battery.stop
+    instcmds = test.battery.start.quick
+    instcmds = test.battery.stop
 EOF
 sudo systemctl restart nut-server
 echo "$ADMIN_PW"      # save to the password manager
+unset ADMIN_PW
 ```
+
+Give each command its own `instcmds` line. NUT splits the value on spaces, not commas, so `instcmds = a, b` stores `a,` with the comma and `upscmd` gets `ERR ACCESS-DENIED` for `a`.
 
 List them on the server:
 
@@ -481,8 +485,8 @@ During a runtime check, `battery.runtime` should drop by about 60 seconds per mi
 
 ```bash
 upscmd -l ups                                                  # commands the UPS supports
-upscmd -u upsadmin -p '<upsadmin-password>' ups test.battery.start.quick
-sleep 30; upsc ups@localhost ups.test.result
+upscmd -u upsadmin ups test.battery.start.quick                 # prompts for the password
+sleep 60; upsc ups@localhost ups.test.result
 ```
 
 Run it near full charge. A healthy battery reports a passed result.

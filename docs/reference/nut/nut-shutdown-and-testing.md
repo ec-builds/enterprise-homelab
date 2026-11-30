@@ -12,7 +12,7 @@ Server setup: [NUT Server Installation](./nut-server-installation.md). Clients: 
 | **Commit timer** | 300 seconds on battery |
 | **Shutdown trigger** | Forced shutdown (FSD) from the server, or low battery reported by the UPS |
 | **UPS off delay** | 240 seconds after the server's final shutdown command |
-| **UPS on delay** | 300 seconds after power returns |
+| **UPS on delay** | `0`: outlets come back on as soon as wall power returns |
 | **Alerts** | Discord, from the server |
 
 ```text
@@ -28,7 +28,7 @@ Forced shutdown (FSD)
    └──► NUT server shuts down last
             │  final step: UPS told to cut outlets in 240 s
             ▼
-       Outlets off ──► power returns ──► 300 s ──► outlets on ──► every machine boots
+       Outlets off (stay off while on battery) ──► power returns ──► outlets on ──► every machine boots
 ```
 
 ## How It Works
@@ -41,7 +41,7 @@ Forced shutdown (FSD)
 | `upssched-cmd` | When the timer ends, posts to Discord and runs `upsmon -c fsd` |
 | Forced shutdown (FSD) | The server sets FSD on the UPS. Every client shuts down, then the server does |
 | `POWERDOWNFLAG` | During the server's shutdown, `upsmon` creates `/etc/killpower` |
-| `nutshutdown` hook | At the very end of shutdown, if `/etc/killpower` exists, it tells the UPS to power off its outlets after `offdelay` and back on after `ondelay` once power returns |
+| `nutshutdown` hook | At the very end of shutdown, if `/etc/killpower` exists, it tells the UPS to power off its outlets after `offdelay`. With `ondelay = 0` they stay off until wall power returns |
 
 The outlet power-cycle is what makes recovery automatic. If power comes back while machines are shutting down, the UPS still cuts and restores its outlets, so every machine sees a power loss and boots instead of staying off.
 
@@ -115,10 +115,10 @@ visudo -cf /etc/sudoers.d/nut-fsd        # parsed OK
 
 ### UPS Outlet Delays
 
-Add under `[ups]` in `/etc/nut/ups.conf`. The off delay has to be longer than the time the Proxmox nodes need to shut down their VMs:
+Add under `[ups]` in `/etc/nut/ups.conf`. The off delay has to be longer than the time the clients need to shut down after the server sends its final command:
 
 ```bash
-sed -i '/^\[ups\]/a\    offdelay = 240\n    ondelay = 300' /etc/nut/ups.conf
+sed -i '/^\[ups\]/a\    offdelay = 240\n    ondelay = 0' /etc/nut/ups.conf
 systemctl restart nut-driver@ups
 sleep 10
 systemctl restart nut-server nut-monitor
@@ -126,12 +126,22 @@ systemctl restart nut-server nut-monitor
 
 NUT watches `ups.conf` and may restart the driver itself as soon as the file changes, so `Job for nut-driver@ups.service canceled` after the restart is harmless.
 
+**CyberPower timing.** Both delays count from the moment the server sends the shutdown command, and the on delay ignores whether wall power is back:
+
+| `ondelay` | What a CyberPower UPS does |
+|---|---|
+| `0` | Outlets come back on when wall power returns. **Use this** |
+| Any other number of seconds | Outlets come back on that many seconds after the command, **even on battery**. With `offdelay = 240` and `ondelay = 300`, the outlets came back after 1 minute on battery, every machine booted, and the shutdown would have repeated until the battery ran out |
+| `-1` | Outlets never come back on by themselves |
+
+Many CyberPower models also divide `offdelay` by 60 and round down, so keep it a multiple of 60 and at least 60.
+
 ### Check
 
 ```bash
 upsc ups@localhost 2>/dev/null | grep -E 'ups.status|ups.delay'
 # ups.delay.shutdown: 240
-# ups.delay.start: 300
+# ups.delay.start: 0
 upsc -c ups@localhost 2>/dev/null                       # every client still connected
 grep -n '^POWERDOWNFLAG' /etc/nut/upsmon.conf           # POWERDOWNFLAG "/etc/killpower"
 ls /lib/systemd/system-shutdown/                        # nutshutdown
@@ -246,10 +256,19 @@ A real shutdown of the whole lab. Pick a time when an outage of 15 to 20 minutes
 2. Unplug the UPS and note the time.
 3. At about 2 minutes: the forced-shutdown message on Discord, and every client starts shutting down.
 4. Time how long each Proxmox node and the backup server take to power off. All must be off before the UPS cuts its outlets, 240 seconds after the server's final step.
-5. The server shuts down, then the UPS cuts its outlets.
-6. Plug the UPS back in. After the on delay (300 seconds), the outlets come back on and every machine boots.
-7. Check recovery: all six NUT clients connected (`upsc -c ups@localhost`), the Proxmox cluster quorate, VMs running, and the DCs with no unclean-shutdown events.
-8. Set the commit timer back to 300 seconds.
+5. The server shuts down, then the UPS cuts its outlets about 240 seconds later.
+6. Wait about 2 minutes: the outlets must stay off while the UPS is on battery.
+7. Plug the UPS back in. The outlets come back on within seconds and every machine boots.
+8. Check recovery: all six NUT clients connected (`upsc -c ups@localhost`), the Proxmox cluster quorate, VMs running, and the DCs with no unclean-shutdown events.
+9. Set the commit timer back to 300 seconds.
+
+To time it, run a ping loop on another machine that isn't on the UPS. A host shows as down as soon as its network stops partway through shutdown, so confirm each clean power-off afterwards with `journalctl -b -1 -n 3` on the host: the last line should be `Journal stopped`.
+
+```bash
+while true; do printf '%s ' "$(date +%T)"; for h in <host-1-ip> <host-2-ip> <nut-server-ip>; do ping -c1 -t1 $h >/dev/null && printf '%s:up ' ${h##*.} || printf '%s:DOWN ' ${h##*.}; done; echo; sleep 5; done
+```
+
+`ping -t1` sets a one-second timeout on macOS; on Linux use `-W1`.
 
 ### Test 4: Power Returns Mid-Sequence
 
@@ -258,7 +277,7 @@ Checks that machines don't stay off when power comes back during a shutdown. Run
 1. Shorten the commit timer to 120 seconds.
 2. Unplug the UPS. Wait for the forced-shutdown message.
 3. Plug the UPS back in while the clients are still shutting down.
-4. The UPS should still cut its outlets after the off delay and restore them after the on delay, and every machine should boot.
+4. The UPS should still cut its outlets after the off delay and, since wall power is already back, turn them on again straight away. Every machine should boot.
 5. Set the commit timer back to 300 seconds.
 
 ### Runtime Check
@@ -268,11 +287,13 @@ At full charge, unplug the UPS for about 10 minutes with the [live monitor](./nu
 ### Battery Quick Test
 
 ```bash
-upscmd -u upsadmin -p '<upsadmin-password>' ups test.battery.start.quick
-sleep 30; upsc ups@localhost ups.test.result
+upscmd -u upsadmin ups test.battery.start.quick
+sleep 60; upsc ups@localhost ups.test.result
 ```
 
-Needs the `upsadmin` login (see [NUT Users](./nut-server-installation.md#nut-users)).
+Needs the `upsadmin` login (see [NUT Users](./nut-server-installation.md#nut-users)). `upscmd` prompts for the password, which keeps it out of shell history. The result can still read `In progress` after 30 seconds; check again a little later.
+
+If `upscmd` returns `ERR ACCESS-DENIED` with the right password, check that each allowed command is on its own `instcmds` line in `upsd.users`.
 
 ## Results
 
@@ -281,10 +302,11 @@ Needs the `upsadmin` login (see [NUT Users](./nut-server-installation.md#nut-use
 | Nov 2026 | Test 1: Alerts | ✅ Passed | `ONBATT` within seconds, `ONLINE` on plug-in. Charge reading fell to about 76% during the test |
 | Nov 29, 2026 | Test 2: Cancel | ✅ Passed | Unplugged 3 minutes. `ONBATT` and `ONLINE` alerts arrived, nothing shut down, all clients stayed connected. Timer Check: timer started, cancel logged nothing, uncancelled timer fired at 20 seconds |
 | Nov 29, 2026 | Runtime observation | Note | Runtime estimate fell from 48 to 35 minutes in 3 minutes on battery at 16% load, partly the estimate re-calibrating. To be confirmed by the runtime check at full charge |
-| | Test 3: Full sequence | Pending | Node shutdown times to be measured against the 240-second off delay |
+| Nov 29, 2026 | Test 3: Full sequence (run 1) | ❌ Failed | Shutdown worked: every client logged a clean power-off within 98 seconds of the forced shutdown, and the outlets cut about 240 seconds after the server's command. But the outlets came back on about 1 minute later while still on battery (`ondelay = 300`, counted from the command), every machine booted, and the sequence started again. Fixed with `ondelay = 0` |
+| Nov 29, 2026 | Test 3: Full sequence (run 2) | ✅ Passed | Forced shutdown about 2 minutes after unplugging. Clean power-offs: PBS 4 s, server 11 s, nodes 29 to 32 s after the forced shutdown; NAS in safe-shutdown standby. Outlets cut about 4 minutes after the server, about 6 minutes after unplugging, and stayed off for over 3 minutes on battery. Plugged back in at 9:30: outlets on at once, all hosts reachable about 3 minutes later, all six clients reconnected, cluster quorate, VMs running, no improper-shutdown entry on the NAS |
 | | Test 4: Power returns mid-sequence | Pending | |
 | | Runtime check | Pending | |
-| | Battery quick test | Pending | |
+| Nov 29, 2026 | Battery quick test | ✅ Passed | `Done and passed` at 100% charge. Still `In progress` at 30 seconds. First attempt got `ERR ACCESS-DENIED` until `instcmds` was split onto one line per command |
 
 ## Troubleshooting
 
@@ -294,6 +316,9 @@ Needs the `upsadmin` login (see [NUT Users](./nut-server-installation.md#nut-use
 | Timer ends but nothing shuts down | `visudo -cf /etc/sudoers.d/nut-fsd`, and that `upssched-cmd` calls `sudo /sbin/upsmon -c fsd` |
 | Clients don't shut down on FSD | Client connected (`upsc -c ups@localhost` on the server) and `nut-monitor` active on the client |
 | Outlets never cut | `POWERDOWNFLAG` set in `upsmon.conf` and `nutshutdown` present in `/lib/systemd/system-shutdown/` |
+| Outlets cut immediately | `offdelay` below 60: CyberPower divides it by 60 and rounds down. Check `upsc ups@localhost driver.parameter.offdelay` |
+| Outlets come back on while still on battery, and the lab shuts down again | `ondelay` isn't `0`. CyberPower turns the outlets on `ondelay` seconds after the command, whatever the wall power is doing. Set `ondelay = 0` (see [UPS Outlet Delays](#ups-outlet-delays)) |
+| A directive was re-enabled with `sed 's/^# X/X/'` and now appears several times | Stock config files contain the same word in comment lines. Match the whole line, for example `s|^# POWERDOWNFLAG \"/etc/killpower\"$|...|`, then `grep -n '^X' file` to check only one is active |
 | A machine stays off after power returns | Its power-on-after-AC-loss setting (see [Power-On After an Outage](#power-on-after-an-outage)) |
 | Testing `notify.sh` by hand prints `UPSNAME and NOTIFYTYPE must be set` | Normal: `upssched` only accepts real events from `upsmon`. The Discord part runs first |
 
