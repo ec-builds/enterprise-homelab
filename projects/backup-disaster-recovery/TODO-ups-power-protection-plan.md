@@ -105,13 +105,13 @@ Details and commands: [NUT Shutdown Sequence and Testing](../../docs/reference/n
 
 ## Validation / Completion Criteria
 
-- [ ] `upsc` on `monitor-lab-02` shows UPS status, load and runtime
-- [ ] Every client sees the UPS and reports the correct status
-- [ ] Discord alerts arrive for power lost, power restored and shutdown started
-- [ ] Full test: wall power unplugged, systems shut down in order, outlets power-cycle, everything boots and services recover
-- [ ] Partial test: power restored mid-sequence, timers cancel, shut-down nodes wake
-- [ ] Domain controllers and other VMs shut down cleanly, with no unclean shutdown events afterwards
-- [ ] Results and final timer values recorded
+- [x] `upsc` on `monitor-lab-02` shows UPS status, load and runtime
+- [x] Every client sees the UPS and reports the correct status
+- [x] Discord alerts arrive for power lost, power restored and shutdown started
+- [x] Full test: wall power unplugged, systems shut down in order, outlets power-cycle, everything boots and services recover
+- [ ] Partial test (Test 4): power restored mid-sequence, outlets still cut and restored, every machine boots
+- [x] Domain controllers and other VMs shut down cleanly, with no unclean shutdown events afterwards
+- [x] Results and final timer values recorded
 
 ## Rollback / Recovery
 
