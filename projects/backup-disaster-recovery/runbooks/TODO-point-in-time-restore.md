@@ -17,9 +17,10 @@ A system is running but its data is wrong: a bad change, an update that broke a 
 
 | What | From | How |
 |---|---|---|
+| Whole VM | Local nightly or weekly backup on the node | Restore to a new VM ID, then swap |
 | Whole VM | PBS | Restore the chosen backup, to a new VM ID first if possible, then swap |
 | Files inside a VM | PBS | File restore from the chosen backup |
-| NAS data | Backup server ZFS snapshots | Roll back or copy out the `nas` dataset from a snapshot |
+| NAS data | Backup server | Restore the chosen Hyper Backup version |
 | Docker service config | Git | Check out the last known good commit and redeploy |
 
 Restoring to a new VM ID keeps the broken VM available for comparison until the restore is confirmed.

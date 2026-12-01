@@ -41,7 +41,7 @@ Secondary SATA Drive
 
 - VM disks are stored on NVMe storage for better performance.
 - Secondary SATA drives are used for backups and general-purpose storage.
-- Proxmox VE and VM storage share the primary NVMe drive.
+- Proxmox VE and VM storage share the primary NVMe drive on `prox-lab-02` and `prox-lab-03`. On `prox-lab-01`, Proxmox VE is on the SATA SSD.
 - VM workloads are kept off the slower secondary drives.
 - Storage is local to each node and is not shared cluster storage.
 - Secondary drive capacity and media type vary by node.
@@ -52,17 +52,17 @@ Secondary SATA Drive
 
 | Node | Primary Storage | Primary Role | Secondary Storage | Secondary Role |
 |---|---|---|---|---|
-| `prox-lab-01` | 1 TB NVMe | Proxmox VE + VM disks | 1 TB SSD | Backups and general storage |
+| `prox-lab-01` | 1 TB NVMe | VM disks | 1 TB SATA SSD | Proxmox VE, backups and general storage |
 | `prox-lab-02` | 1 TB NVMe | Proxmox VE + VM disks | 640 GB HDD | Backups and general storage |
 | `prox-lab-03` | 500 GB NVMe | Proxmox VE + VM disks | 1 TB HDD | Backups and general storage |
 
 ```text
 prox-lab-01
 ├── 1 TB NVMe
-│   ├── Proxmox VE
 │   └── LVM-Thin          → VM disks
 │
-└── 1 TB SSD
+└── 1 TB SATA SSD
+    ├── Proxmox VE
     └── General Storage   → Backups, ISOs, templates, snippets
 
 

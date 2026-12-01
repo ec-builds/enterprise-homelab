@@ -95,6 +95,12 @@ A separate matcher routes only warnings and errors to Discord, leaving `default-
 
 Notification targets and matchers are set at the Datacenter level, so one target and one matcher cover all three nodes. The cluster doesn't use storage replication or HA, so replication and fencing events don't apply; the main events for Discord are failed backups.
 
+## Backup Jobs
+
+The scheduled backup jobs use the notification system rather than the legacy per-job email setting, so they follow the matchers above. Every result emails through `default-matcher`, and failed backups also reach Discord through `discord-warnings`.
+
+Success emails are useful while the jobs are new. Once they've proven themselves, `default-matcher` gets an inverted rule matching `type` = `vzdump` with severity `info`, so successful backups stop emailing and everything else still arrives.
+
 ## Validation
 
 - Test notification delivered successfully to the administrator inbox.

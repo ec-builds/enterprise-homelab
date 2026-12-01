@@ -19,7 +19,8 @@ One Proxmox node fails and won't come back soon (hardware failure, dead boot dri
 2. List the VMs that were on it and restore them in [recovery order](../dr-overview.md#recovery-order).
 3. Check capacity on the surviving nodes before restoring. Lower-priority VMs can wait.
 4. For each VM: restore the latest PBS backup to a surviving node and its local storage, then start it.
-   - If PBS is unavailable, restore from the weekly NAS backup instead (older RPO).
+   - If PBS is unavailable, check whether the failed node's backup disk survived. Its local backups can be restored after mounting the disk on another node.
+   - If neither is available, restore from the rotated offsite drive (older RPO).
    - A domain controller is handled by the [Domain Controller Recovery](./TODO-domain-controller-recovery.md) runbook, not restored here.
 5. Update monitoring and any references to the VM's old host.
 

@@ -9,8 +9,8 @@
 A backup that hasn't been restored isn't a backup. Right now the lab has storage, not a real backup
 strategy, and this project fixes that by covering three things:
 
-- **Backups:** 3-2-1 protection using hardware I already have, with copies on a dedicated backup server,
-  the NAS and offsite.
+- **Backups:** 3-2-1 protection using hardware I already have, with copies on each node, a dedicated
+  backup server and offsite.
 - **Power protection:** a UPS-driven shutdown that stops everything cleanly during an outage and brings it
   back on its own.
 - **Recovery:** runbooks for the failures that matter most, each tested and timed against a recovery target.
@@ -19,33 +19,62 @@ Nothing counts as done until it's been proven by a real restore or a real test.
 
 ## Plan
 
-| Copy | Method | Destination |
-|---|---|---|
-| VM backups (primary) | Proxmox Backup Server, nightly incremental | Backup server — ZFS `pbs` dataset |
-| VM backups (secondary) | Proxmox scheduled backups (vzdump), weekly | Synology NAS |
-| NAS data | Hyper Backup → rsync, with ZFS snapshots | Backup server — ZFS `nas` dataset |
-| Offsite | Hyper Backup (encrypted) → Cloud Sync upload | Microsoft OneDrive |
-| Service configs | Git (sanitized) | GitHub |
-| Network devices | Exported running configs | Synology NAS |
+| Copy | Method | Destination | Status |
+|---|---|---|---|
+| VM backups (local) | Proxmox scheduled backups (vzdump), nightly snapshot and weekly stop | Each node's backup disk | Running |
+| VM backups (off-node) | Proxmox Backup Server, nightly incremental | Backup server (`pbs-lab-01`) | Temporary build, no jobs yet |
+| VM backups (offline) | PBS removable datastore on a second 8 TB drive | Stored offsite between syncs | Planned |
+| NAS data | Hyper Backup | Backup server (location on the drive still open) | Planned |
+| Offsite | Hyper Backup (encrypted) → Cloud Sync upload | Microsoft OneDrive | Planned |
+| Service configs | Git (sanitized) | GitHub | Ongoing |
+| Network devices | Exported running configs | Synology NAS | Planned |
 
-Only the critical VMs go offsite: domain controllers, Docker host, monitoring host, and AdGuard. Media can be rebuilt, so it stays local. No point filling up OneDrive with it.
+Only the critical VMs go to OneDrive: domain controllers, Docker host, monitoring host, and AdGuard. Media can be rebuilt, so it stays local. No point filling up OneDrive with it.
+
+## Local Backups
+
+Each Proxmox node backs up its own VMs to its backup disk. This is the fastest restore when a VM breaks, but it doesn't survive losing the node. That's what the backup server and offsite copies are for.
+
+| Job | Mode | Schedule | Keeps |
+|---|---|---|---|
+| Nightly | Snapshot (VM keeps running) | 01:00, every night except the node's weekly night | Last 12 |
+| Weekly | Stop (each VM shuts down only for its own backup) | `prox-lab-01` Saturday 02:00, `prox-lab-02` Sunday 02:00, `prox-lab-03` Sunday 03:00 | Last 5 |
+
+- Each job writes to its own storage on the same disk (`<node>-nightly` and `<node>-weekly`). Proxmox prunes per VM per storage, so two jobs sharing one storage would delete each other's backups.
+- Weekly runs are split across Saturday and Sunday, so one domain controller and one AdGuard instance are always up.
+- Templates are left out of both jobs. Each has one protected baseline backup in the node's general storage, where no job prunes it.
+- `win11-lab-01` is in the weekly job only, to save space on `prox-lab-01`. Other Windows test clients aren't backed up.
+- Every job result emails through the Datacenter notification target, and failures also go to Discord. Success emails get filtered out once the jobs have proven themselves.
+
+| Node | Backup disk | Expected use at full retention |
+|---|---|---|
+| `prox-lab-01` | 800 GB volume on the 1 TB system SSD | ~64% |
+| `prox-lab-02` | 640 GB HDD | ~59% |
+| `prox-lab-03` | 1 TB HDD | ~30% |
+
+Estimates come from current backup sizes. Retention gets reviewed when space gets tight.
 
 ## Backup Server
 
-I'm bringing an old desktop back to life as a dedicated backup server. It'll run Proxmox Backup Server on bare metal, with the drives in a ZFS pool split into two datasets:
+The backup server is a Dell OptiPlex 7040 SFF running Proxmox Backup Server on bare metal, public name `pbs-lab-01`. Right now it's a temporary build on its 1 TB SSD, so the lab has a PBS to work with before the permanent drive goes in. No backup jobs point at it yet.
 
-| Dataset | Purpose |
-|---|---|
-| `pbs` | Proxmox Backup Server datastore for VM backups |
-| `nas` | Hyper Backup target for the Synology, with daily ZFS snapshots |
+- **Not a cluster node.** A fourth node adds no quorum tolerance over three, and a backup server shouldn't be part of the cluster it protects.
+- **Always on.** It's a small desktop, so it stays up instead of waking for a backup window.
+- **Datastore:** one 8 TB HDD in the internal bay, once the fit is confirmed. There's no redundancy inside the box. That comes from the second drive below.
+- **Offline copy:** a second 8 TB HDD in a USB dock, set up as a PBS removable datastore. It syncs monthly and before trips, then gets stored offsite. Ransomware can't reach a drive that isn't plugged in.
+- **Retention:** longer than the local backups, starting around 7 daily, 4 weekly and 3 monthly.
+- **Out-of-band:** if Intel AMT is present, it gets enabled after BIOS and ME firmware updates, reachable only on the management network and over VPN.
 
-The snapshots matter. If the NAS ever got compromised, it could delete its own backups, but it can't touch snapshots taken on the backup server.
+Local backups stay as the short-retention first copy. PBS becomes the long-retention, verified copy off the node.
 
-I'll probably set it to wake up for the nightly backup window and shut down after. An old desktop running 24/7 just to sit idle isn't worth the power bill.
+Both 8 TB drives come from an old Xeon desktop that's being retired. It drew too much power and took up too much space to keep running.
 
 ## Offsite
 
-Hyper Backup doesn't support OneDrive directly, so offsite takes two steps. Hyper Backup writes an encrypted, versioned backup to a local staging folder, then Cloud Sync uploads that folder to OneDrive one way. Hyper Backup handles the actual backup work, and OneDrive is just where it ends up. I already have 1TB there, so it costs nothing extra.
+Two offsite copies cover different failures:
+
+- **Rotated PBS drive:** a full, offline copy of the VM backups, refreshed monthly and before trips.
+- **OneDrive:** Hyper Backup doesn't support OneDrive directly, so this takes two steps. Hyper Backup writes an encrypted, versioned backup to a local staging folder, then Cloud Sync uploads that folder to OneDrive one way. I already have 1 TB there, so it costs nothing extra.
 
 ## Power Protection
 
@@ -73,11 +102,12 @@ Each likely failure gets a runbook, and each runbook gets tested. The [DR Overvi
 
 Nothing gets marked 🟢 Operational until it's been restored:
 
+- [ ] Restore a VM from a local nightly backup to a new VM ID and confirm it boots
+- [ ] Confirm every VM starts again after a weekly stop-mode run
 - [ ] Restore a VM from PBS and confirm it boots and services run
 - [ ] Restore a single file from inside a VM using PBS file restore
-- [ ] Restore a VM from the weekly NAS backup
+- [ ] Restore a VM from the rotated offsite drive
 - [ ] Restore files from the NAS backup on the backup server
-- [ ] Roll back a ZFS snapshot of the `nas` dataset
 - [ ] Download the offsite backup from OneDrive and restore a VM from it
 - [ ] Rebuild a Docker service from its Git config
 - [ ] Pull wall power and confirm systems shut down in order and come back on their own
@@ -85,14 +115,20 @@ Nothing gets marked 🟢 Operational until it's been restored:
 
 ## Tasks
 
-- [ ] Repurpose the desktop as a Proxmox Backup Server with a ZFS pool
-- [ ] Create `pbs` and `nas` datasets with quotas
-- [ ] Schedule nightly PBS backups, verify jobs, and pruning
-- [ ] Add a Synology NFS share as Proxmox storage for weekly backups
-- [ ] Set up Hyper Backup from the NAS to the backup server (rsync)
-- [ ] Schedule ZFS snapshots on the `nas` dataset
+- [x] Create the nightly and weekly storages and backup jobs on each node
+- [x] Take new baseline backups of the templates and mark them protected
+- [ ] Add Uptime Kuma maintenance windows for the weekly stop-mode runs
+- [x] Install Proxmox Backup Server on the OptiPlex (temporary build on the 1 TB SSD)
+- [ ] Update BIOS and ME firmware, check for Intel AMT, and remove the Quadro K420
+- [ ] Test-fit an 8 TB drive in the internal bay and check both drives with `smartctl`
+- [ ] Move the datastore to 8 TB drive #1
+- [ ] Add PBS to the cluster and schedule nightly PBS backups, verify jobs, and pruning
+- [ ] Set up 8 TB drive #2 as a removable datastore and sync it before trips
+- [ ] Shorten local retention once PBS is proven
+- [ ] Decide where the NAS backup lives on the backup server, then set up Hyper Backup to it
 - [ ] Set up Hyper Backup to a local staging folder for offsite
 - [ ] Set up Cloud Sync to upload the staging folder to OneDrive (one way, no deletions)
+- [ ] Make the backup server a NUT client and give it a static IP
 - [ ] Export Cisco and ASUS configs
 - [ ] Add the backup server to [Infrastructure Monitoring](../infrastructure-monitoring/) and alert on failed jobs
 - [ ] Test each DR runbook and record the results in the DR Test Log, starting with the power outage
@@ -100,4 +136,5 @@ Nothing gets marked 🟢 Operational until it's been restored:
 
 ## Future
 
+- A second PBS (`pbs-lab-02`) or the Synology as another backup target
 - Native cloud target (e.g. Backblaze B2) if OneDrive space gets tight

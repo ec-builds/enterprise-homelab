@@ -5,7 +5,7 @@
 
 ## Scenario
 
-`nas-lab` holds the media library, shared data and the weekly VM backups. Two cases: a drive fails with the NAS still running, or the NAS or its data is lost.
+`nas-lab` holds the media library and shared data. Two cases: a drive fails with the NAS still running, or the NAS or its data is lost.
 
 ## Drive Failure
 
@@ -17,9 +17,9 @@
 ## NAS or Data Lost
 
 1. Recover or replace the NAS hardware and set up DSM.
-2. Restore data from the backup server's `nas` dataset with Hyper Backup, newest version first.
+2. Restore data from the backup server copy with Hyper Backup, newest version first.
 3. If the backup server copy is also lost or untrustworthy, restore from the offsite copy (see [Full Rebuild](./TODO-full-rebuild.md)).
-4. If ransomware or deletion is suspected, restore from a ZFS snapshot taken before the problem started (see [Point-in-Time Restore](./TODO-point-in-time-restore.md)).
+4. If ransomware or deletion is suspected, restore a Hyper Backup version from before the problem started (see [Point-in-Time Restore](./TODO-point-in-time-restore.md)).
 5. Recreate shares and permissions, then reconnect the Proxmox NAS storage and VM mounts.
 6. Restore lower-priority data such as media last, or rebuild it.
 

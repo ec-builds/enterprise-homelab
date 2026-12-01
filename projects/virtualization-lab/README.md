@@ -97,7 +97,8 @@ documented in the cluster documentation:
 - [ ] Add cloud-init to the Debian template
 - [ ] Configure VLAN-aware virtual networking
 - [ ] Test snapshots and cloning
-- [ ] Configure VM backup and restore
+- [x] Configure scheduled VM backups
+- [ ] Test VM restore from backup
 - [ ] Test VM migration
 - [ ] Test node failure and recovery
 

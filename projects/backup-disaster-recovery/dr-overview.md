@@ -17,7 +17,7 @@ Targets are set before testing and compared with the results in the [DR Test Log
 | Media (`media-lab-01`) | 24 hours | Best effort (rebuildable) |
 | Full rebuild from offsite | 3 days | 7 days |
 
-RPO follows the backup schedule: nightly PBS backups for VMs, weekly vzdump to the NAS, and an offsite copy of critical VMs only.
+RPO follows the backup schedule: nightly local backups on each node (weekly for the Windows client), with PBS, NAS and offsite copies still planned. See [Local Backups](./README.md#local-backups).
 
 ## Recovery Order
 

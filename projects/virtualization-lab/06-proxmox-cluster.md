@@ -39,7 +39,7 @@ maintain quorum with two available nodes.
 | Node | Hardware | CPU | RAM | System Storage | VM Storage | Status |
 |---|---|---|---:|---|---|---|
 | `prox-lab-01` | Dell OptiPlex 3070 | Intel Core i5-9500T (6C/6T) | 32 GB | ~1 TB SATA SSD | ~1 TB NVMe SSD | Active |
-| `prox-lab-02` | Dell OptiPlex 7040 | Intel Core i7-6700T (4C/8T) | 16 GB | ~1 TB SATA SSD | ~1 TB NVMe SSD | Active |
+| `prox-lab-02` | Dell OptiPlex 7040 | Intel Core i7-6700T (4C/8T) | 16 GB | ~1 TB NVMe SSD | ~794 GB NVMe LVM-Thin | Active |
 | `prox-lab-03` | HP Pavilion TP01-3016 | Intel Core i5-12400 (6C/12T) | 16 GB | ~500 GB NVMe SSD | ~337 GB NVMe LVM-Thin | Active |
 
 `prox-lab-03` was moved to new hardware in October 2026. See the
@@ -83,7 +83,7 @@ communication, node-local storage, and VM migration capabilities.
 Third virtualization host added to complete the three-node architecture and
 provide an odd number of voting members for quorum and failure testing.
 
-Unlike the first two nodes, the primary NVMe drive contains both the Proxmox
+Like `prox-lab-02`, the primary NVMe drive contains both the Proxmox
 installation and LVM-thin VM storage. A secondary HDD provides general-purpose
 storage for backups, ISOs, templates, and snippets.
 
@@ -149,15 +149,16 @@ container workloads.
 | Node | System Storage | VM Storage |
 |---|---|---|
 | `prox-lab-01` | ~1 TB SATA SSD | ~1 TB NVMe LVM-Thin |
-| `prox-lab-02` | ~1 TB SATA SSD | ~1 TB NVMe LVM-Thin |
+| `prox-lab-02` | ~1 TB NVMe SSD | ~794 GB NVMe LVM-Thin |
 | `prox-lab-03` | ~500 GB NVMe SSD | ~337 GB NVMe LVM-Thin |
 
-`prox-lab-01` and `prox-lab-02` use dedicated secondary NVMe drives for VM
-and container disks. Their primary SSDs contain the Proxmox installation and
-general-purpose ext4 storage.
+`prox-lab-01` uses a dedicated NVMe drive for VM and container disks. Its SATA
+SSD holds the Proxmox installation and an ext4 volume for backups and
+general-purpose storage.
 
-`prox-lab-03` uses its primary NVMe for both the Proxmox installation and
-LVM-thin VM storage. A secondary HDD provides general-purpose storage.
+`prox-lab-02` and `prox-lab-03` use their NVMe for both the Proxmox
+installation and LVM-thin VM storage. A secondary HDD on each provides backup
+and general-purpose storage.
 
 VM storage remains node-local rather than shared between cluster members.
 
