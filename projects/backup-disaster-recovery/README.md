@@ -6,16 +6,18 @@
 
 ## Overview
 
-A backup that hasn't been restored isn't a backup. Right now the lab has storage, not a real backup
-strategy, and this project fixes that by covering three things:
+A backup that hasn't been restored isn't a backup. This project turns the lab's storage into a tested
+recovery plan for everything that matters: a three-node Proxmox cluster, two domain controllers, the
+Docker and monitoring hosts, and the NAS. It covers three things:
 
-- **Backups:** 3-2-1 protection using hardware I already have, with copies on each node, a dedicated
-  backup server and offsite.
+- **Backups:** 3-2-1 protection on hardware I already have, with copies on each node, on a dedicated
+  backup server, and offsite.
 - **Power protection:** a UPS-driven shutdown that stops everything cleanly during an outage and brings it
   back on its own.
 - **Recovery:** runbooks for the failures that matter most, each tested and timed against a recovery target.
 
-Nothing counts as done until it's been proven by a real restore or a real test.
+Local backups and power protection are running today. The backup server, offsite copies and restore
+testing come next. Nothing counts as done until a real restore or a real test proves it.
 
 ## Plan
 
@@ -79,7 +81,8 @@ Two offsite copies cover different failures:
 ## Power Protection
 
 One CyberPower UPS covers the lab. NUT on `monitor-lab-02` shares its status over the network, so the
-Proxmox nodes and the NAS shut down in order and come back on their own when power returns.
+Proxmox nodes and the NAS shut down in order and come back on their own when power returns. The full
+shutdown-and-restart sequence has been tested end to end, with clean shutdowns confirmed on every host.
 
 - Plan: [UPS Power Protection Plan](./TODO-ups-power-protection-plan.md)
 - Server setup: [NUT Server Installation](../../docs/reference/nut/nut-server-installation.md)
