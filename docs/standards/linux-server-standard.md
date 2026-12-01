@@ -47,6 +47,6 @@ Before a Linux server is considered operational, verify:
 
 ## Related Documentation
 
-- [Virtual Machine Deployment Standard](./vm-deployment-standard.md)
+- [VM and LXC Deployment Standard](./vm-deployment-standard.md)
 - [Naming Conventions](./naming-conventions.md)
 - [Debian Base System Configuration](../reference/debian/debian-baseline.md)

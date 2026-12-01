@@ -64,10 +64,19 @@ The environment consists of three active Proxmox nodes operating as a single
 cluster. Each node participates as a voting member, providing a three-node
 quorum configuration with a majority of two votes required.
 
-Containerized workloads are deployed through **Docker running within Linux
-virtual machines**, rather than directly through Proxmox LXC containers. The
-planned exception is WireGuard, which runs in its own small LXC container (see
-[WireGuard in an LXC Container](../network-security/05-wireguard-lxc-server.md)).
+Workloads are placed by type:
+
+- **Application stacks** run as **Docker inside Debian VMs**, managed with
+  Compose and Portainer, so the VM stays the unit of migration and backup.
+- **Small single-purpose Linux services** (WireGuard, UrBackup, a Samba share)
+  run in their own **unprivileged LXC containers** cloned from a Debian template.
+  Each stays separate without the overhead of a full VM. See
+  [WireGuard in an LXC Container](../network-security/05-wireguard-lxc-server.md).
+- **Windows**, and anything that needs its own kernel or a passed-through device,
+  runs as a **full VM**.
+
+Deployment rules for both are in the
+[VM and LXC Deployment Standard](../../docs/standards/vm-deployment-standard.md).
 
 Detailed cluster architecture, networking, storage behavior, and quorum are
 documented in the cluster documentation:

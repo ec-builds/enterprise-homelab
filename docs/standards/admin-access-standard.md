@@ -62,5 +62,5 @@ Administrative access should be verified after deployment or configuration chang
 ## Related Documentation
 
 - [Linux Server Standard](./linux-server-standard.md)
-- [Virtual Machine Deployment Standard](./vm-deployment-standard.md)
+- [VM and LXC Deployment Standard](./vm-deployment-standard.md)
 - [Naming Conventions](./naming-conventions.md)

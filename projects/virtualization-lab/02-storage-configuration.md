@@ -9,7 +9,7 @@ The primary NVMe drive is used for Proxmox VE and VM storage, while the secondar
 This design keeps VM workloads on the faster NVMe storage while using the secondary drive for capacity-oriented workloads.
 
 > [!NOTE]
-> Workloads run in virtual machines rather than LXC containers. The planned exception is a small WireGuard LXC container, whose root disk uses the same LVM-thin storage as VM disks.
+> VMs and LXC containers share the same storage. Container root disks live on the node's LVM-thin pool alongside VM disks, and service data that needs more space is bind-mounted from a host directory. See [LXC Bind Mounts](../../docs/reference/proxmox/proxmox-lxc-bind-mounts.md).
 
 
 

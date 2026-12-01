@@ -44,6 +44,11 @@ Use the pattern:
 | `monitor-lab-01` | Monitoring and observability platform |
 | `monitor-lab-02` | Secondary monitoring host (standalone, outside the Proxmox cluster) |
 | `media-lab-01` | Media services VM |
+| `pbs-lab-01` | Proxmox Backup Server (standalone, outside the Proxmox cluster) |
+| `wireguard-lab-01` | WireGuard VPN server (LXC container) |
+| `urbackup-lab-01` | UrBackup server for Windows PC backups (LXC container) |
+| `files-lab-01` | Samba file share (LXC container) |
+| `debian13-lxc-template` | Debian LXC template |
 | `win11-lab-01`, `win11-lab-02` | Windows 11 endpoint test VMs |
 | `security-lab-01`, `utility-lab-01` | Planned security and utility VMs |
 | `nas-lab` | Network-attached storage |
