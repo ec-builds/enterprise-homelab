@@ -65,7 +65,9 @@ cluster. Each node participates as a voting member, providing a three-node
 quorum configuration with a majority of two votes required.
 
 Containerized workloads are deployed through **Docker running within Linux
-virtual machines**, rather than directly through Proxmox LXC containers.
+virtual machines**, rather than directly through Proxmox LXC containers. The
+planned exception is WireGuard, which runs in its own small LXC container (see
+[WireGuard in an LXC Container](../network-security/05-wireguard-lxc-server.md)).
 
 Detailed cluster architecture, networking, storage behavior, and quorum are
 documented in the cluster documentation:

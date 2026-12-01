@@ -9,7 +9,7 @@ The primary NVMe drive is used for Proxmox VE and VM storage, while the secondar
 This design keeps VM workloads on the faster NVMe storage while using the secondary drive for capacity-oriented workloads.
 
 > [!NOTE]
-> The environment currently uses virtual machines rather than LXC containers. Container storage may be added later if needed.
+> Workloads run in virtual machines rather than LXC containers. The planned exception is a small WireGuard LXC container, whose root disk uses the same LVM-thin storage as VM disks.
 
 
 
