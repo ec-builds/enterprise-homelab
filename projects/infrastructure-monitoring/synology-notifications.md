@@ -2,7 +2,7 @@
 
 **Status: 🟢 Operational**
 
-The Synology NAS (`nas-lab`) sends warning and critical events to the Discord alerts channel through a DSM webhook. These cover what availability monitoring can't see from outside: drive health, storage capacity and failed backup tasks.
+The Synology NAS (`nas-lab`) sends warning and critical events to its own Discord channel, `#synology-alerts`, through a DSM webhook. These cover what availability monitoring can't see from outside: drive health, storage capacity and failed backup tasks.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ The Synology NAS (`nas-lab`) sends warning and critical events to the Discord al
 DSM event (warning or critical)
    │
    ▼
-Warning notification rule ──► Custom webhook ──► Discord alerts channel
+Warning notification rule ──► Custom webhook ──► #synology-alerts
 ```
 
 The webhook uses its own Discord webhook named for Synology, so messages show their source next to Uptime Kuma, NUT and Proxmox alerts.
@@ -62,7 +62,7 @@ The NAS is also a NUT client of the UPS (see [NUT Client Setup](../../docs/refer
 
 ## Validation
 
-- **Send Test Message** from the webhook arrived in the Discord alerts channel.
+- **Send Test Message** from the webhook arrived in `#synology-alerts`.
 
 ![Synology webhook list](./diagrams/synology-webhook-list.png)
 

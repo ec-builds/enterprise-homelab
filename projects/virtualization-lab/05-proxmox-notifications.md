@@ -9,7 +9,7 @@ Proxmox VE
    │
    ├──► default-matcher (info and above) ──► GMAIL-SMTP ──► Administrator email
    │
-   └──► discord-warnings (warning, error) ──► discord-proxmox ──► Discord alerts channel
+   └──► discord-warnings (warning, error) ──► discord-proxmox ──► #proxmox-alerts
 ```
 
 Email gets every event with full detail. Discord gets a short message for warnings and errors only, so it stays quiet enough to notice.
@@ -57,7 +57,7 @@ The matcher was then configured to send matching events to the `GMAIL-SMTP` noti
 
 ## Discord Webhook
 
-A second target sends warnings and errors to the same Discord alerts channel as Uptime Kuma and NUT, through a webhook named for Proxmox so each message shows its source.
+A second target sends warnings and errors to Proxmox's own Discord channel, `#proxmox-alerts`, through a webhook named for Proxmox so each message shows its source.
 
 | Setting | Value |
 |---|---|
@@ -108,7 +108,7 @@ Success emails are useful while the jobs are new. Once they've proven themselves
 - App Password authenticated successfully with 2FA active on the dedicated account.
 - `default-matcher` confirmed routing notifications to `GMAIL-SMTP`.
 - Credentials excluded from the repository; email addresses replaced with placeholders and sanitized from screenshots.
-- Test notification from `discord-proxmox` delivered to the Discord alerts channel.
+- Test notification from `discord-proxmox` delivered to `#proxmox-alerts`.
 - Discord webhook ID and token kept out of the repository and screenshots; the token is stored as a Proxmox secret.
 
 ## Scaling Considerations

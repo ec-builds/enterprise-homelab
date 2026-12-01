@@ -304,34 +304,44 @@ Notifications provide:
 
 The Discord webhook URL is treated as a secret and is never stored in repository documentation or committed to source control.
 
-## Secondary Instance (Planned)
+## Secondary Instance
 
-**Status: ⚪ Planned**
+**Status: 🟢 Operational**
 
 A second Uptime Kuma instance on `monitor-lab-02`, a standalone mini PC outside the Proxmox cluster, keeps outage alerts working when the primary instance, its host or the cluster itself is down.
 
-It watches a short list of critical checks rather than duplicating every monitor:
+It watches only what the primary can't report on itself, so it stays silent unless the primary has gone blind:
 
-| Monitor | Why |
-|---|---|
-| Primary Uptime Kuma | Detects loss of the primary availability layer |
-| Gateway | Local network reachability |
-| Internet | Upstream connectivity |
-| `prox-lab-01`, `prox-lab-02`, `prox-lab-03` | Cluster host reachability |
+| Monitor | Type | Why |
+|---|---|---|
+| Primary Uptime Kuma | HTTP | Detects loss of the primary availability layer, the only failure the primary can't alert on |
+| `monitor-lab-01` | Ping | The VM the primary runs in |
+| `prox-lab-02` | Ping | The Proxmox node that VM runs on |
+
+The three checks sit in one **group monitor**, "Primary monitoring path," and only the group sends notifications, to a dedicated Discord channel. A node failure takes all three down at once, so this turns three alerts into one. The secondary's dashboard then shows which layer failed:
+
+| Uptime Kuma | `monitor-lab-01` | `prox-lab-02` | Failed layer |
+|---|---|---|---|
+| Down | Up | Up | Container or Docker |
+| Down | Down | Up | The VM |
+| Down | Down | Down | The node |
+
+In return, the primary monitors the secondary, so a dead watchdog doesn't go unnoticed.
 
 ```text
-Primary Uptime Kuma  ──► Discord webhook ──► Primary alert channel
-        ▲
-        │ monitored by
-        │
-Secondary Uptime Kuma ──► Separate Discord webhook ──► Secondary alert channel
-  (monitor-lab-02)
+Primary Uptime Kuma (monitor-lab-01) ──► Discord webhook ──► Primary alert channel
+            ▲   │
+            │   │  each monitors the other
+            │   ▼
+Secondary Uptime Kuma (monitor-lab-02) ──► Separate Discord webhook ──► Secondary alert channel
 ```
 
 Design notes:
 
+- **No duplicate checks.** The other Proxmox nodes are already watched by the primary, so watching them here too would send two alerts for every node outage. Gateway and internet checks are left out because if either is down, the secondary can't reach Discord either; the alert would only arrive after recovery.
+- **Retries on every check.** Two to three retries keep a primary restart, such as an image update, from raising a false alert.
 - **Separate webhook and channel.** A broken primary notification path does not silence the secondary, and each alert shows which instance sent it.
-- **Seeded from the primary.** The instance starts from a copy of the primary's data folder, then is trimmed to the monitors above. The two are not synchronized; changes are made on each instance separately.
+- **Built from scratch.** The instance is a fresh deployment with only the monitors above, not a copy of the primary's data, so it starts with nothing to trim.
 - **Independent of the cluster.** Running on separate hardware avoids the shared-host failure described in [Alerting](./alerting.md#failure-considerations).
 
 ## Current Monitoring Coverage

@@ -38,15 +38,17 @@ Logs ──────────► Loki ──► Log-Based Alerting        
 
 ## Alert Sources
 
-Every source that sends notifications, what it catches, and where it goes. Each source uses its own Discord webhook in the same alerts channel, so a message shows where it came from.
+Every source that sends notifications, what it catches, and where it goes. Each source posts through its own Discord webhook to its own channel, so a burst from one source doesn't bury the others.
 
 | Source | Catches | Destination | Status |
 |---|---|---|:---:|
-| Uptime Kuma | Hosts and services unreachable, and recovery | Discord | 🟢 |
-| NUT on `monitor-lab-02` | Power lost and restored, low battery, forced shutdown | Discord | 🟢 |
-| Proxmox VE | Backup failures and other warnings and errors | Discord (warning, error); email (everything) | 🟢 |
-| Synology DSM | Drive health, capacity, failed backup tasks | Discord (warning, critical) | 🟢 |
-| Secondary Uptime Kuma | Primary monitoring host down | Separate Discord channel | ⚪ |
+| Uptime Kuma | Hosts and services unreachable, and recovery | `#uptime-kuma-01-alerts` | 🟢 |
+| NUT on `monitor-lab-02` | Power lost and restored, low battery, forced shutdown | `#nut-ups-alerts` | 🟢 |
+| Proxmox VE | Backup failures and other warnings and errors | `#proxmox-alerts` (warning, error); email (everything) | 🟢 |
+| Synology DSM | Drive health, capacity, failed backup tasks | `#synology-alerts` (warning, critical) | 🟢 |
+| Secondary Uptime Kuma | Primary Uptime Kuma, its VM or its node down | `#uptime-kuma-02-alerts` | 🟢 |
+
+`#pc-monitor-scripts` is a test channel for scripts in development. A script that becomes permanent gets its own channel.
 
 Setup for each: [Availability Monitoring](./availability-monitoring.md), [NUT Server Installation](../../docs/reference/nut/nut-server-installation.md#8-discord-alerts), [Proxmox Notifications](../virtualization-lab/05-proxmox-notifications.md), [Synology Notifications](./synology-notifications.md).
 
@@ -115,7 +117,7 @@ Severity reflects impact, not the severity label in the source log.
 
 Current path: Uptime Kuma → Discord webhook → a dedicated channel. The webhook URL is treated as a secret and is never committed or published.
 
-Planned: a secondary Uptime Kuma on `monitor-lab-02` alerts through its own webhook and channel, so a failure in the primary path does not hide outages. See [Availability Monitoring](./availability-monitoring.md#secondary-instance-planned).
+A secondary Uptime Kuma on `monitor-lab-02` alerts through its own webhook and channel, so a failure in the primary path does not hide outages. See [Availability Monitoring](./availability-monitoring.md#secondary-instance).
 
 Planned path for metrics alerts:
 
@@ -139,7 +141,7 @@ Availability alerts are tested with controlled service interruptions or test mon
 
 ## Failure Considerations
 
-The alerting path can fail like any other system, and a failure anywhere in it can stop a valid alert from arriving. Several monitoring services share the Docker monitoring host, so losing that host affects both detection and notification. Moving critical availability monitoring off that host is a planned improvement, through the secondary Uptime Kuma instance. Failure domains are described in [Architecture](./architecture.md).
+The alerting path can fail like any other system, and a failure anywhere in it can stop a valid alert from arriving. Several monitoring services share the Docker monitoring host, so losing that host affects both detection and notification. A secondary Uptime Kuma instance on `monitor-lab-02`, outside the cluster, covers that case: it alerts through its own channel when the primary, its VM or its node goes down. Failure domains are described in [Architecture](./architecture.md).
 
 ## Security
 

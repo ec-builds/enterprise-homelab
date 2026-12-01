@@ -41,7 +41,7 @@ On the node, go to **local → CT Templates → Templates**, search for `debian-
 ## Create the Container
 
 1. Select the node and click **Create CT**.
-2. **General:** CT ID `9100`, hostname `debian13-lxc-template`, **Unprivileged container** checked, and **Nesting** checked. Set a strong root password and paste your SSH public key.
+2. **General:** CT ID `9100`, hostname `debian13-lxc-template`, **Unprivileged container** checked, and **Nesting** checked. Set a strong root password. Leave **SSH public key** empty: that field only adds a key for `root`, and root works from the console instead (see below).
 3. **Template:** select the Debian 13 standard template.
 4. **Disks:** 8 GB on `local-lvm`.
 5. **CPU:** 2 cores.
@@ -94,7 +94,19 @@ In an unprivileged container, `ping` fails for normal users with `Operation not 
 sudo setcap cap_net_raw+p /bin/ping
 ```
 
-Confirm SSH works with your admin account and key before going on.
+Add your public key to the admin account, from your workstation:
+
+```bash
+ssh-copy-id <admin-user>@<container-ip>
+```
+
+Then confirm SSH works with the admin account and key before going on.
+
+Root has no key, and Debian only allows root over SSH with a key, so the admin account is the only way in over SSH. Root is still available from the container's **Console** in Proxmox, or with `pct enter <ctid>` on the host. Check the effective setting:
+
+```bash
+sudo sshd -T | grep -i permitrootlogin   # expect: prohibit-password (or no)
+```
 
 ## Prepare the Template
 
