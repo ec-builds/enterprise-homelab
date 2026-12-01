@@ -33,10 +33,10 @@ Role-Specific Configuration
 
 Separate templates are maintained for Windows client and server operating systems.
 
-| Template | Operating System | Purpose |
-|---|---|---|
-| `win11-template` | Windows 11 | Workstations and domain clients |
-| `win-server-2025-template` | Windows Server 2025 Standard Evaluation | Domain controllers and Windows Server workloads |
+| Template | VM ID | Operating System | Purpose |
+|---|---|---|---|
+| `win11-template` | `9002` | Windows 11 | Workstations and domain clients |
+| `win-server-2025-template` | `9001` | Windows Server 2025 Standard Evaluation | Domain controllers and Windows Server workloads |
 
 The templates contain only configuration that should be common to every deployment. Machine-specific configuration and server roles are applied after cloning.
 

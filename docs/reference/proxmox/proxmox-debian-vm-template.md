@@ -76,6 +76,10 @@ Examples of configuration that should occur **after deployment** include:
 - Service credentials
 - Role-specific firewall rules
 
+## Template ID
+
+The Debian VM template uses VM ID `9000`, in the VM template range from the [naming conventions](../../standards/naming-conventions.md#guest-ids).
+
 ## Hostname Management
 
 The hostname used while building the source VM does not need to become part of the reusable template.

@@ -48,7 +48,9 @@ Use the pattern:
 | `wireguard-lab-01` | WireGuard VPN server (LXC container) |
 | `urbackup-lab-01` | UrBackup server for Windows PC backups (LXC container) |
 | `files-lab-01` | Samba file share (LXC container) |
-| `debian13-lxc-template` | Debian LXC template |
+| `debian-template` | Debian VM template |
+| `win-server-2025-template`, `win11-template` | Windows Server 2025 and Windows 11 VM templates |
+| `debian13-lxc-template`, `alpine-lxc-template` | Debian and Alpine LXC templates |
 | `win11-lab-01`, `win11-lab-02` | Windows 11 endpoint test VMs |
 | `security-lab-01`, `utility-lab-01` | Planned security and utility VMs |
 | `nas-lab` | Network-attached storage |
@@ -56,6 +58,16 @@ Use the pattern:
 | `automation-lab` | Automation and infrastructure tooling |
 
 Add new roles to this table when they first appear in documentation.
+
+## Guest IDs
+
+Proxmox VM and container IDs are unique across the whole cluster, so templates get their own ranges:
+
+| Range | Use |
+|---|---|
+| `100`–`8999` | Running VMs and containers |
+| `9000`–`9099` | VM templates: `9000` Debian, `9001` Windows Server 2025, `9002` Windows 11 |
+| `9100`–`9199` | LXC templates: `9100` Debian, `9101` Alpine |
 
 ## Domains
 
