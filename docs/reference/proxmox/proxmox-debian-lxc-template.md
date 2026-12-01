@@ -29,8 +29,8 @@ These are fixed and belong to the template:
 | Unprivileged | On | Container root maps to an unprivileged user on the host |
 | Nesting | On | Debian 13's systemd expects it and warns at startup without it. Also required for Docker inside a container |
 | Root disk | 8 GB on `local-lvm` | OS only. Data goes on a separate mount |
-| CPU | 2 cores | |
-| Memory | 1 GB, plus 1 GB swap | Raise per clone if the service needs it |
+| CPU | 1 core | Enough for single-purpose services. Raise per clone |
+| Memory | 512 MB, plus 512 MB swap | Raise per clone if the service needs it. Can be changed while the container runs |
 | Network | `eth0` on `vmbr0`, DHCP, firewall on | Each clone gets a static address |
 | IPv6 | Static, left empty | Unless the LAN uses IPv6. DHCP here makes the container try IPv6 first when the LAN doesn't route it |
 
@@ -44,8 +44,8 @@ On the node, go to **local → CT Templates → Templates**, search for `debian-
 2. **General:** CT ID `9100`, hostname `debian13-lxc-template`, **Unprivileged container** checked, and **Nesting** checked. Set a strong root password. Leave **SSH public key** empty: that field only adds a key for `root`, and root works from the console instead (see below).
 3. **Template:** select the Debian 13 standard template.
 4. **Disks:** 8 GB on `local-lvm`.
-5. **CPU:** 2 cores.
-6. **Memory:** 1024 MB memory, 1024 MB swap.
+5. **CPU:** 1 core.
+6. **Memory:** 512 MB memory, 512 MB swap.
 7. **Network:** bridge `vmbr0`, firewall checked, IPv4 **DHCP**.
 8. **DNS:** use host settings.
 9. Confirm, then start the container.
@@ -82,6 +82,8 @@ Then install the [Debian Base System Configuration](../debian/debian-baseline.md
 | `cifs-utils` | Unprivileged containers can't mount SMB shares. Mount the share on the host and bind-mount it in |
 | `qemu-guest-agent` | VMs only |
 
+The recommended packages for a container, which are the baseline list with the packages above left out:
+
 ```bash
 sudo apt install -y vim git curl wget htop tree bind9-dnsutils bash-completion rsync unzip ncdu ca-certificates
 ```
@@ -94,7 +96,9 @@ In an unprivileged container, `ping` fails for normal users with `Operation not 
 sudo setcap cap_net_raw+p /bin/ping
 ```
 
-Add your public key to the admin account, from your workstation:
+This is optional for the template. It gives `ping` the one privilege it needs to open raw sockets (`CAP_NET_RAW`), rather than running the whole command as root with `sudo`. If an update replaces `ping`, run it again.
+
+Add your public key to the admin account, from your workstation. This is part of SSH hardening: once every host has your key, password logins can be turned off:
 
 ```bash
 ssh-copy-id <admin-user>@<container-ip>
@@ -124,8 +128,14 @@ Then remove machine-specific state:
 sudo apt clean
 sudo truncate -s 0 /etc/machine-id
 sudo rm -f /var/lib/dbus/machine-id     # only if it's a regular file, not a symlink
-history -c
+history -c && history -w
 ```
+
+Clear the history this way for both root and the admin account. `history -c` on its own only clears the current shell's memory, so the saved history file survives.
+
+Then shut down the container right away. Don't reboot it, or `/etc/machine-id` is regenerated.
+
+Leave the SSH host keys in place, so the template keeps working SSH when it's converted back for updates. Each clone gets new keys when it's deployed.
 
 An empty `/etc/machine-id` is regenerated on each clone's first boot. Hostname and network settings don't need clearing, because Proxmox rewrites them for each clone.
 
@@ -148,8 +158,24 @@ Keep the template general. Services, data, credentials and role-specific firewal
 | Gateway | `10.0.0.1` |
 | DNS servers | `10.0.0.10`, `10.0.0.11` |
 
-4. Adjust CPU, memory and disk under **Resources** if the service needs more.
-5. Start the clone and install its service.
+4. Adjust CPU, memory and disk under **Resources** if the service needs more:
+
+| Clone | CPU | Memory | Notes |
+|---|---|---|---|
+| `wireguard-lab-01` | 1 | 512 MB | Template defaults. WireGuard runs in the host kernel |
+| `files-lab-01` | 1 | 512 MB–1 GB | Samba share data on a bind mount |
+| `urbackup-lab-01` | 2 | 1–2 GB | Compression and deduplication; backup storage on a bind mount |
+
+5. Start the clone and open its **Console** in Proxmox, or run `pct enter <ctid>` on the host.
+6. Replace the SSH host keys copied from the template, so each clone has its own identity:
+
+   ```bash
+   sudo rm /etc/ssh/ssh_host_*
+   sudo dpkg-reconfigure openssh-server
+   ```
+
+   If the clone reuses an address an older container had, clear the old entry on your workstation before connecting: `ssh-keygen -R <container-ip>`.
+7. Install the clone's service.
 
 ## Validation
 
@@ -163,12 +189,7 @@ cat /etc/machine-id                       # not empty, and different from other 
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub   # different from other clones
 ```
 
-If two clones show the same SSH host key fingerprint, regenerate the keys on the newer one:
-
-```bash
-sudo rm /etc/ssh/ssh_host_*
-sudo dpkg-reconfigure openssh-server
-```
+If the host key fingerprint matches another clone, step 6 of [Deploy a Container](#deploy-a-container) was skipped. Run it now.
 
 Also confirm SSH login with your admin account before closing the console.
 
