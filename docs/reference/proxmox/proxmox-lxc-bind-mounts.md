@@ -145,4 +145,4 @@ For a removable USB disk, add `nofail` to the mount options so the host still bo
 
 - [Debian LXC Template](./proxmox-debian-lxc-template.md)
 - [Add Storage Configuration](./proxmox-add-storage-configuration.md)
-- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/pct.html)
+- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/chapter-pct.html)

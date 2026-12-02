@@ -205,4 +205,4 @@ Don't edit the template in place. Clone it, update the clone, prepare it again, 
 - [Debian VM Template](./proxmox-debian-vm-template.md)
 - [LXC Bind Mounts](./proxmox-lxc-bind-mounts.md)
 - [Debian Base System Configuration](../debian/debian-baseline.md)
-- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/pct.html)
+- [Proxmox Container Toolkit documentation](https://pve.proxmox.com/pve-docs/chapter-pct.html)
