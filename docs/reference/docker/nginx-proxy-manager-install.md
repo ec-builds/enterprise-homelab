@@ -103,33 +103,40 @@ docker compose logs -f
 
 Wait until the logs settle without errors, then press Ctrl+C.
 
-## Sign In
+## Sign In and Secure the Admin Account
 
-1. Open `http://10.0.0.60:81`.
-2. Create the administrator account as the page asks, with your own email address and a strong password. Store it in the password manager.
-3. Sign in with the new account.
+1. Open `http://10.0.0.60:81`. The page shows **Login to your account**, with the version underneath.
+2. Sign in with NPM's default account, `admin@example.com` and password `changeme`.
+3. Replace the default account straight away. From the account menu (the avatar at the top right), use **Edit Profile** to set your own name and email address, and **Change Password** to set a strong password. Store it in the password manager. Use a role-style name rather than a personal one, and an email address you keep for the lab.
+4. From the same menu, choose **Two-Factor Auth** and turn it on with your authenticator app. Save the backup codes in the password manager too.
+
+Anyone who signs in to NPM can redirect any service name anywhere, so the admin account is worth protecting like a server admin account.
 
 ## Create the Cloudflare API Token
 
 NPM needs a token that can create the temporary DNS record Let's Encrypt checks. Limit it to exactly that.
 
 1. In the Cloudflare dashboard, go to **My Profile → API Tokens → Create Token**.
-2. Use the **Edit zone DNS** template.
-3. Set the permissions and zone:
+2. Set **Token name** to something that says what it's for, for example `svc homelab wildcard token`.
+3. Under **Policies**, choose **Edit zone DNS**.
+4. In the zone policy, set **Include → Specific zone → `example.com`**.
+5. Under **DNS & Zones → DNS**, tick **Edit**. The counter next to **DNS & Zones** shows `1/12`, and every other group shows `0`.
 
-| Setting | Value |
-|---|---|
-| Permissions | **Zone → DNS → Edit** |
-| Zone Resources | **Include → Specific zone → `example.com`** |
+> [!WARNING]
+> Check that **Edit** is ticked, not only **Read**. With Read alone, the token can't create the challenge record and the certificate request fails.
 
-4. Optionally, under **Client IP Address Filtering**, allow only your public IP address. Leave it out if that address changes.
-5. Create the token and copy it. Cloudflare shows it only once. Don't save it anywhere except NPM and the password manager.
+6. Set **Token expiration** to **No expiration**. NPM uses the token at every renewal, so an expiring token would quietly stop renewals. To rotate it instead, choose **1 year** and set a reminder to replace it in NPM before then.
+7. Leave **Client IP address filtering** empty unless your public IP is static. If it changes, a filtered token stops working.
+8. Choose **Continue to summary**. It should show **DNS: Edit** on the one zone, **No expiration** and **All IP addresses allowed**.
 
-The token can only change DNS records in this one zone. It can't touch other zones, the account or billing.
+9. Choose **Create Token** and copy the token. Cloudflare shows it only once. Save it in the password manager, and nowhere else except NPM.
+
+The token can only change DNS records in this one zone. It can't touch other zones, the account or billing. If it leaks, roll or delete it under **API Tokens**.
 
 ## Request the Wildcard Certificate
 
-1. In NPM, go to **SSL Certificates → Add SSL Certificate → Let's Encrypt**.
+1. In NPM, go to **Certificates** in the top menu, then **Add Certificate → Let's Encrypt**.
+
 2. Under **Domain Names**, enter `*.svc.example.com`.
 3. Turn on **Use a DNS Challenge**, and choose **Cloudflare** as the provider.
 4. In the credentials box, replace the sample token with yours:
@@ -216,7 +223,7 @@ NPM becomes the usual way in, so plan for it being down:
 | `https://grafana.svc.example.com` in Chrome and Safari | Opens with a padlock, no warning to click past |
 | `http://grafana.svc.example.com` | Redirects to `https://` |
 | The certificate check below | Issuer is Let's Encrypt, name is `*.svc.example.com` |
-| **SSL Certificates** in NPM | The certificate shows an expiry about 90 days out |
+| **Certificates** in NPM | The certificate shows an expiry about 90 days out |
 | Stop NPM, then open `http://10.0.0.70:3000` | The service still works directly |
 
 Check the certificate from a terminal:
