@@ -1,4 +1,23 @@
 # source: https://nginxproxymanager.com/setup/
+# guide:  docs/reference/docker/nginx-proxy-manager-install.md
+#
+# Assumes an existing external Docker network named "proxy":
+#   docker network create proxy
+# Containers on the same host can join "proxy" so NPM reaches them by
+# container name. Services on other hosts are proxied by IP:port.
+#
+# Ports:
+#   80   HTTP, redirected to HTTPS by each proxy host
+#   443  HTTPS for every proxied service
+#   81   NPM admin interface: LAN only, never port-forwarded
+# No router port forwards are needed: certificates use the Cloudflare DNS
+# challenge, so Let's Encrypt never connects to the network.
+#
+# ./data holds NPM's database, including the admin account and the
+# Cloudflare API token. ./letsencrypt holds the certificate private keys.
+# Back both up, and never commit either.
+#
+# TZ only sets the time zone for NPM's logs and interface.
 
 services:
   app:

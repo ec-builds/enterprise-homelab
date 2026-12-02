@@ -1,0 +1,282 @@
+# Nginx Proxy Manager Installation
+
+## Overview
+
+How to install Nginx Proxy Manager (NPM) with Docker Compose, get a Let's Encrypt wildcard certificate through Cloudflare, and publish the lab's web interfaces under one HTTPS name each. Instead of remembering `http://10.0.0.70:3000`, you open `https://grafana.svc.example.com`, with a trusted certificate and no port number.
+
+```text
+Browser ──HTTPS──► *.svc.example.com (AD DNS) ──► NPM on docker-lab-01 ──► service by IP:port or container name
+```
+
+Three pieces work together:
+
+| Piece | Does |
+|---|---|
+| AD DNS | Resolves every name under `svc.example.com` to NPM, for LAN and VPN clients |
+| Cloudflare | Hosts the public DNS zone, where NPM proves it owns the domain to get the certificate |
+| NPM | Holds the certificate and forwards each name to its service |
+
+Why the lab uses a separate `svc` namespace, a wildcard certificate and Let's Encrypt instead of self-signed or AD CS certificates is in the [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/TODO-reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
+
+Examples use these placeholders:
+
+| Item | Value |
+|---|---|
+| NPM host | `docker-lab-01`, `10.0.0.60` |
+| Project directory | `/opt/docker/nginx-proxy-manager` |
+| Admin interface | `http://10.0.0.60:81` |
+| Public domain on Cloudflare | `example.com` |
+| Service namespace | `svc.example.com`, certificate `*.svc.example.com` |
+| AD domain and DNS servers | `lab.example.com`, `dc-lab-01` and `dc-lab-02` |
+
+The Compose file is [configs/docker/nginx-proxy-manager/docker-compose.yaml](../../../configs/docker/nginx-proxy-manager/docker-compose.yaml).
+
+## Before You Start
+
+- Docker and Docker Compose are installed on the NPM host; see [Docker Installation](./docker-installation.md).
+- Nothing else on the host uses ports 80, 443 or 81. Check: `sudo ss -tlnp | grep -E ':(80|443|81)\b'` prints nothing.
+- The public domain's DNS is hosted on Cloudflare.
+- You can create DNS zones on the domain controllers.
+
+No router port forwards are needed, now or later. The DNS challenge proves ownership through Cloudflare's API, so Let's Encrypt never connects to the network.
+
+## Create the Network and Project Directory
+
+```bash
+docker network ls | grep -w proxy || docker network create proxy
+sudo mkdir -p /opt/docker/nginx-proxy-manager/{data,letsencrypt}
+sudo chown -R $USER:$USER /opt/docker/nginx-proxy-manager
+cd /opt/docker/nginx-proxy-manager
+```
+
+The `proxy` network lets containers on the same host be reached by name. Docker would create the two folders on first start anyway, but owned by root; creating them first keeps them like the other `/opt/docker` folders.
+
+## Create the Compose File
+
+```bash
+vi docker-compose.yaml
+```
+
+```yaml
+services:
+  app:
+    image: 'jc21/nginx-proxy-manager:2.17.1'
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+
+    environment:
+      TZ: "America/Los_Angeles"
+
+    networks:
+      - proxy
+
+    ports:
+      - '80:80'
+      - '443:443'
+      - '81:81'
+
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+
+networks:
+  proxy:
+    external: true
+```
+
+| Line | Why |
+|---|---|
+| `80` | Plain HTTP. Each proxy host redirects it to HTTPS |
+| `443` | HTTPS for every proxied service |
+| `81` | NPM's admin interface. LAN only, never port-forwarded |
+| `TZ` | Log and interface times in local time instead of UTC. Doesn't affect certificates |
+| `./data` | NPM's database: the admin account, proxy hosts and the Cloudflare API token |
+| `./letsencrypt` | Certificates and their private keys |
+
+## Start NPM
+
+```bash
+docker compose config
+docker compose up -d
+docker compose logs -f
+```
+
+Wait until the logs settle without errors, then press Ctrl+C.
+
+## Sign In
+
+1. Open `http://10.0.0.60:81`.
+2. Create the administrator account as the page asks, with your own email address and a strong password. Store it in the password manager.
+3. Sign in with the new account.
+
+## Create the Cloudflare API Token
+
+NPM needs a token that can create the temporary DNS record Let's Encrypt checks. Limit it to exactly that.
+
+1. In the Cloudflare dashboard, go to **My Profile → API Tokens → Create Token**.
+2. Use the **Edit zone DNS** template.
+3. Set the permissions and zone:
+
+| Setting | Value |
+|---|---|
+| Permissions | **Zone → DNS → Edit** |
+| Zone Resources | **Include → Specific zone → `example.com`** |
+
+4. Optionally, under **Client IP Address Filtering**, allow only your public IP address. Leave it out if that address changes.
+5. Create the token and copy it. Cloudflare shows it only once. Don't save it anywhere except NPM and the password manager.
+
+The token can only change DNS records in this one zone. It can't touch other zones, the account or billing.
+
+## Request the Wildcard Certificate
+
+1. In NPM, go to **SSL Certificates → Add SSL Certificate → Let's Encrypt**.
+2. Under **Domain Names**, enter `*.svc.example.com`.
+3. Turn on **Use a DNS Challenge**, and choose **Cloudflare** as the provider.
+4. In the credentials box, replace the sample token with yours:
+
+```ini
+dns_cloudflare_api_token = <cloudflare-api-token>
+```
+
+5. Leave **Propagation Seconds** empty, or set it to `60` if the request fails with a DNS timeout.
+6. Agree to the Let's Encrypt terms and save.
+
+NPM creates a `_acme-challenge.svc.example.com` record through the API, Let's Encrypt checks it, and NPM removes it. It takes about a minute. The certificate then shows in the list with its expiry date, about 90 days out, and NPM renews it automatically before then.
+
+Every certificate Let's Encrypt issues is published in public Certificate Transparency logs. The wildcard means only `*.svc.example.com` appears there, not the name of each service.
+
+## Point the Names at NPM
+
+On a domain controller, create an AD-integrated zone for `svc.example.com` with a wildcard record pointing at NPM. In PowerShell as a domain admin:
+
+```powershell
+Add-DnsServerPrimaryZone -Name "svc.example.com" -ReplicationScope "Forest"
+Add-DnsServerResourceRecordCName -ZoneName "svc.example.com" -Name "*" -HostNameAlias "docker-lab-01.lab.example.com"
+```
+
+Check from any LAN client:
+
+```bash
+nslookup grafana.svc.example.com
+```
+
+It should return `docker-lab-01` and `10.0.0.60`.
+
+| Note | Why |
+|---|---|
+| The zone is internal only | Nothing under `svc.example.com` needs to exist in Cloudflare. The challenge record is created and removed there automatically |
+| VPN clients need the DCs as DNS | WireGuard peers must use the domain controllers' addresses as `DNS`, or `svc` names won't resolve over the tunnel |
+| One record covers every service | New proxy hosts work as soon as they're added in NPM, with no DNS change |
+
+## Add a Proxy Host
+
+1. Go to **Hosts → Proxy Hosts → Add Proxy Host**.
+2. On the **Details** tab:
+
+| Field | Value |
+|---|---|
+| Domain Names | `grafana.svc.example.com` |
+| Scheme | `http`, or `https` if the service only answers on HTTPS |
+| Forward Hostname / IP | `10.0.0.70`, or a container name for a service on the `proxy` network |
+| Forward Port | `3000` |
+| Block Common Exploits | On |
+| Websockets Support | On if the service needs it (see the table below) |
+
+3. On the **SSL** tab, choose the `*.svc.example.com` certificate, then turn on **Force SSL** and **HTTP/2 Support**. Leave **HSTS** off until the host has been tested.
+4. Save, then open `https://grafana.svc.example.com`.
+
+Settings for the lab's services:
+
+| Service | Forward to | Scheme | Websockets | Also |
+|---|---|---|---|---|
+| Grafana | `10.0.0.70:3000` | `http` | On | |
+| Prometheus | `10.0.0.70:9090` | `http` | Off | |
+| Uptime Kuma | `10.0.0.70:3001` | `http` | On | Its live updates need websockets |
+| Jellyfin | `10.0.0.80:8096` | `http` | On | |
+| Portainer | `10.0.0.60:9443` | `https` | On | Portainer only answers on HTTPS |
+| Proxmox VE | `10.0.0.20:8006` | `https` | On | The console needs websockets |
+| Homepage | `homepage:3000` if on the `proxy` network, else `10.0.0.60:3000` | `http` | Off | Add `homepage.svc.example.com` to `HOMEPAGE_ALLOWED_HOSTS` |
+
+Services on other hosts are reached by `IP:port`, so the traffic between NPM and them is plain HTTP on the LAN for the `http` ones. The browser-to-NPM part is always encrypted.
+
+## Keep Direct Access
+
+NPM becomes the usual way in, so plan for it being down:
+
+- Keep every service's own port published, so `IP:port` still works without NPM.
+- Keep NPM's admin interface on `http://10.0.0.60:81`, even after proxying it through itself.
+- In Homepage, point the main tiles at the `svc` names, and keep a **Direct access** bookmark group with `IP:port` links for the systems you'd need to fix NPM: the Proxmox nodes, NPM's admin interface, the router, the DNS servers and Uptime Kuma. See [Homepage Installation](./homepage-install.md).
+- Keep Uptime Kuma checking services directly by `IP:port`, plus one check for NPM itself, so a proxy outage doesn't show up as every service failing.
+
+## Test
+
+| Check | Expected |
+|---|---|
+| `nslookup grafana.svc.example.com` | Returns NPM's address |
+| `https://grafana.svc.example.com` in Chrome and Safari | Opens with a padlock, no warning to click past |
+| `http://grafana.svc.example.com` | Redirects to `https://` |
+| The certificate check below | Issuer is Let's Encrypt, name is `*.svc.example.com` |
+| **SSL Certificates** in NPM | The certificate shows an expiry about 90 days out |
+| Stop NPM, then open `http://10.0.0.70:3000` | The service still works directly |
+
+Check the certificate from a terminal:
+
+```bash
+echo | openssl s_client -connect grafana.svc.example.com:443 -servername grafana.svc.example.com 2>/dev/null | openssl x509 -noout -issuer -subject -dates
+```
+
+## Update NPM
+
+1. Back up both folders (next section). NPM's release notes ask for this before every update.
+2. Change the image tag in `docker-compose.yaml`.
+3. Pull and recreate:
+
+```bash
+docker compose pull
+docker compose up -d
+docker compose logs --tail 50
+```
+
+4. Open a few proxy hosts, check the certificate list, and update the tag in the repository's Compose file.
+
+## Back Up
+
+| Folder | Holds | Notes |
+|---|---|---|
+| `./data` | The database, proxy hosts, access lists, the admin account and the Cloudflare token | Back it up; a backup of the host's VM covers it |
+| `./letsencrypt` | Certificates and private keys | Can be reissued, but back it up with `./data` so a restore works straight away |
+
+Both contain secrets. Never commit them, and protect backups like credentials.
+
+## Security
+
+- Port 81 is LAN only, and so are 80 and 443. Nothing is forwarded on the router.
+- The Cloudflare token can only edit DNS in one zone. If it leaks, revoke it in Cloudflare and create a new one.
+- Turn on **HSTS** for a host only after it works over HTTPS. Once a browser has seen HSTS, it refuses plain HTTP to that name until the HSTS time runs out.
+- NPM isn't a login wall. Every service keeps its own sign-in. For an extra layer, NPM's **Access Lists** can limit a host to LAN and VPN addresses.
+- The hop from NPM to a service on another host is plain HTTP for `http` backends. That's accepted for the LAN; use `https` backends where the service supports them.
+
+## Troubleshooting
+
+| Problem | Likely cause |
+|---|---|
+| `docker compose up` fails with `network proxy declared as external, but could not be found` | Create it: `docker network create proxy` |
+| `bind: address already in use` | Something else on the host uses 80, 443 or 81. Find it with `sudo ss -tlnp` |
+| Certificate request fails with an authentication or permission error | The token is wrong, or it isn't allowed to edit DNS in that zone |
+| Certificate request fails with a DNS or timeout error | Cloudflare's DNS hadn't updated yet. Set **Propagation Seconds** to `60` and try again |
+| The name doesn't resolve | The `svc.example.com` zone or wildcard record is missing, or the client isn't using the DCs for DNS. Check `nslookup` |
+| **502 Bad Gateway** | Wrong forward address or port, the service is down, or the wrong scheme. Portainer and Proxmox need `https` |
+| Proxmox console or Uptime Kuma live updates don't work | **Websockets Support** is off on that proxy host |
+| Homepage won't load through NPM | The `svc` name isn't in `HOMEPAGE_ALLOWED_HOSTS` |
+| A browser keeps forcing HTTPS on a name that doesn't have it | HSTS was turned on too early. Clear that site's HSTS entry in the browser, or wait for it to expire |
+
+## Related Documentation
+
+- [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/TODO-reverse-proxy-deployment-plan.md)
+- [Reverse Proxy Container](../../../projects/containerization-lab/reverse-proxy.md)
+- [Homepage Installation](./homepage-install.md)
+- [Docker Installation](./docker-installation.md)
+- [Windows Server DNS Validation](../windows/windows-server-DNS-validation.md)
+- [WireGuard: Add a Peer](../wireguard/wireguard-add-peer.md)
+- [Nginx Proxy Manager: Setup](https://nginxproxymanager.com/setup/)
+- [Cloudflare: Create an API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
