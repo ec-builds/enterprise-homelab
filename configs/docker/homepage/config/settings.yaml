@@ -1,0 +1,13 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/settings/
+#
+# Sanitized copy of the live config on docker-lab-01.
+# The background image lives in config/images/ on the host and isn't in the repository.
+
+target: _blank
+
+background:
+  image: /images/homepage-wallpaper-no-text.png
+  opacity: 50
+  brightness: 55

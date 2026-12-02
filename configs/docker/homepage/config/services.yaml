@@ -1,0 +1,34 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+#
+# Template showing how the lab's services.yaml is laid out. The live file on
+# docker-lab-01 has one section per area (Infrastructure, Network, Monitoring,
+# Applications) with a tile for each web interface.
+#
+# Icons: "name.png" or "name.svg" come from Homepage's built-in set, "sh-name"
+# from selfh.st icons, "mdi-name" from Material Design icons, and "/images/file"
+# from config/images/ on the host.
+
+- <Section Name>:
+    - <Service Name>:
+        icon: <icon>.png
+        href: https://<host>.lab.example.com:<port>
+        description: <What it is>
+
+    - <Service Name>:
+        icon: sh-<icon>
+        href: http://10.0.0.<x>:<port>
+        description: <What it is>
+        siteMonitor: http://10.0.0.<x>:<port>   # optional: shows whether the site responds
+
+- Infrastructure:
+    - prox-lab-01:
+        icon: proxmox.png
+        href: https://prox-lab-01.lab.example.com:8006
+        description: Proxmox VE Host
+
+    - Portainer:
+        icon: portainer.svg
+        href: https://portainer.lab.example.com:9443
+        description: Docker Management

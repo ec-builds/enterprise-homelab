@@ -1,0 +1,28 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/bookmarks
+#
+# Template showing how the lab's bookmarks.yaml is laid out. Bookmarks are
+# smaller links than services, usually to outside sites and documentation.
+#
+# Note the extra "- " before icon: each bookmark is a list with one entry.
+# "mdi-name-#hex" sets a Material Design icon with a custom color.
+
+- <Group Name>:
+    - <Bookmark Name>:
+        - icon: <icon>.png
+          href: https://<site>
+
+    - <Bookmark Name>:
+        - icon: "mdi-<icon>-#60a5fa"
+          href: https://<site>
+          description: <Optional short description>
+
+- Homelab Resources:
+    - Portainer Documentation:
+        - icon: portainer.png
+          href: https://docs.portainer.io/
+
+    - Self-Hosted Apps:
+        - icon: "mdi-apps-#38bdf8"
+          href: https://selfh.st/apps/

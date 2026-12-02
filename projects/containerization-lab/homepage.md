@@ -13,7 +13,7 @@ The deployment intentionally functions as a centralized bookmark page rather tha
 | Platform | Docker |
 | Application | Homepage |
 | Deployment Location | `/opt/docker/homepage` |
-| Repository Configuration | `/configs/homepage` |
+| Repository Configuration | [`/configs/docker/homepage`](../../configs/docker/homepage/) |
 | Primary Purpose | Homelab navigation dashboard |
 | Integrations | None |
 | Docker API Access | None |
@@ -28,8 +28,10 @@ Homepage runs as a Docker container using the standard deployment location:
 Repository-managed configuration files are available at:
 
 ```text
-/configs/homepage
+/configs/docker/homepage
 ```
+
+Install and configuration steps are in [Homepage Installation](../../docs/reference/docker/homepage-install.md).
 
 ## Purpose
 
@@ -52,7 +54,7 @@ No application integrations, API connections, or monitoring widgets are currentl
 An internal CNAME record was created in the lab DNS environment to provide a friendly address:
 
 ```text
-homepage.example.com
+homepage.lab.example.com
 ```
 
 This allows the dashboard to be accessed by name rather than IP address and follows the naming approach used for internally hosted services.

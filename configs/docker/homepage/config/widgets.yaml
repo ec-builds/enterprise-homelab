@@ -1,0 +1,25 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/info-widgets/
+#
+# Sanitized copy of the live config on docker-lab-01. The live config also has an
+# openmeteo weather widget; its coordinates and place name are left out here.
+# To add one, see https://gethomepage.dev/widgets/info/openmeteo/
+
+- resources:
+    label: Welcome to EC-Builds!
+    cpu: true
+    memory: true
+    uptime: true
+
+- search:
+    provider: google
+    target: _blank
+    showSearchSuggestions: true
+
+- datetime:
+    text_size: md
+    format:
+      dateStyle: short
+      timeStyle: short
+      hour12: true
