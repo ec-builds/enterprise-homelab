@@ -2,11 +2,11 @@
 
 **Status: 🟢 Operational**
 
-![Portainer Dashboard](./diagrams/portainer-dashboard.png)
+![Portainer managing four Docker environments: docker-lab-01, media-lab-01, monitor-lab-01 and monitor-lab-02](./diagrams/portainer-dashboard.png)
 
 ## Overview
 
-Portainer Community Edition (CE) is the homelab's Docker management interface. One Portainer Server manages all three Docker hosts in the Proxmox cluster, and it's used for:
+Portainer Community Edition (CE) is the homelab's Docker management interface. One Portainer Server manages all four Docker hosts: three VMs in the Proxmox cluster and `monitor-lab-02`, a standalone host outside it. It's used for:
 
 - Container status and health at a glance
 - Logs and console access
@@ -28,28 +28,29 @@ Portainer CE   = Centralized management and visibility
 | `docker-lab-01` | Portainer CE Server | Local (Docker socket) | General applications |
 | `monitor-lab-01` | Portainer Agent | TCP 9001 | Monitoring |
 | `media-lab-01` | Portainer Agent | TCP 9001 | Media services |
+| `monitor-lab-02` | Portainer Agent | TCP 9001 | Secondary monitoring (standalone host) |
 
 ```text
-                    Portainer CE
-                    docker-lab-01 ──► local Docker Engine (docker.sock)
-                         │
-               ┌─────────┴─────────┐
-           TCP 9001            TCP 9001
-               ▼                   ▼
-        monitor-lab-01       media-lab-01
-        Portainer Agent      Portainer Agent
-               │                   │
-               ▼                   ▼
-         Docker Engine         Docker Engine
+                         Portainer CE
+                         docker-lab-01 ──► local Docker Engine (docker.sock)
+                              │
+          ┌───────────────────┼───────────────────┐
+      TCP 9001            TCP 9001            TCP 9001
+          ▼                   ▼                   ▼
+   monitor-lab-01       media-lab-01       monitor-lab-02
+   Portainer Agent      Portainer Agent    Portainer Agent
+          │                   │                   │
+          ▼                   ▼                   ▼
+    Docker Engine       Docker Engine       Docker Engine
 ```
 
-The three VMs and their Proxmox placement are shown in [Architecture](./architecture.md). Portainer manages Docker inside the VMs; the VMs themselves are managed in Proxmox.
+The three cluster VMs and their Proxmox placement are shown in [Architecture](./architecture.md). Portainer manages Docker inside the VMs; the VMs themselves are managed in Proxmox.
 
 ## Deployment
 
-**Server.** Portainer CE Server runs as a container on `docker-lab-01` and manages the local Docker Engine through the Docker socket. Its data is stored outside the container, so the container can be recreated without losing configuration.
+**Server.** Portainer CE Server runs as a container on `docker-lab-01` and manages the local Docker Engine through the Docker socket. Its data is stored outside the container, so the container can be recreated without losing configuration. Steps: [Portainer CE Server Installation](../../docs/reference/docker/portainer-server-install.md).
 
-**Agents.** Portainer Agent runs on `monitor-lab-01` and `media-lab-01`, giving one management view while the workloads stay on separate VMs.
+**Agents.** Portainer Agent runs on `monitor-lab-01`, `media-lab-01` and `monitor-lab-02`, giving one management view while the workloads stay on separate hosts. Steps: [Portainer Agent Installation](../../docs/reference/docker/portainer-agent-install.md).
 
 ## Configuration Model
 
@@ -84,7 +85,7 @@ Portainer is part of the privileged management plane:
 
 ## Failure Behavior
 
-Containers don't depend on Portainer. If the Portainer Server goes down, containers on all three hosts keep running. If one Agent loses contact, only central management of that host is affected. A Portainer outage never becomes an application outage.
+Containers don't depend on Portainer. If the Portainer Server goes down, containers on all four hosts keep running. If one Agent loses contact, only central management of that host is affected. A Portainer outage never becomes an application outage.
 
 ## Design Decisions
 
@@ -101,7 +102,8 @@ Containers don't depend on Portainer. If the Portainer Server goes down, contain
 | `docker-lab-01` local environment | 🟢 Connected |
 | `monitor-lab-01` Agent | 🟢 Connected |
 | `media-lab-01` Agent | 🟢 Connected |
-| Centralized three-host management | 🟢 Operational |
+| `monitor-lab-02` Agent | 🟢 Connected |
+| Centralized four-host management | 🟢 Operational |
 | Compose-based service management | 🟢 Operational |
 | Portainer Server Compose example | 🟢 Documented in `/configs` |
 | Portainer Agent Compose example | 🟢 Documented in `/configs` |

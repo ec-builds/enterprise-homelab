@@ -13,7 +13,7 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | WireGuard | 2 | VPN server in an LXC container, adding and removing peers, port forwarding, speed testing |
 | UrBackup | 2 | Server in an LXC container, Windows clients, file and image restores |
 | AdGuard | 2 | Native install on Debian, configuration, troubleshooting, upgrades |
-| Docker | 5 | Install, concepts, container deployment, monitoring services |
+| Docker | 7 | Install, concepts, container deployment, monitoring services, Portainer Server and Agent |
 | Cisco | 4 | Console access, factory reset, SSH, syslog |
 | Monitoring | 4 | node_exporter, SNMP exporter, Uptime Kuma |
 | Logs | 3 | rsyslog, log forwarding, logrotate |
