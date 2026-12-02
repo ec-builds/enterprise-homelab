@@ -4,7 +4,7 @@
 
 How to give an LXC container access to a directory on a disk that the Proxmox host already manages, by bind-mounting that directory into the container. The host keeps control of the disk, the container's root disk stays small, and no device is passed through.
 
-Examples use an internal disk already configured as Proxmox directory storage `backup-disk`, mounted at `/mnt/pve/backup-disk`, and container `110`, which sees the share at `/srv/data`.
+Examples use an internal disk already configured as Proxmox directory storage `backup-disk`, mounted at `/mnt/pve/backup-disk`, and container `202`, which sees the share at `/srv/data`.
 
 ## Find the Existing Mount
 
@@ -49,10 +49,10 @@ With the container stopped:
 
 ```bash
 # On the Proxmox host
-pct set 110 -mp0 /mnt/pve/backup-disk/ct-share,mp=/srv/data
+pct set 202 -mp0 /mnt/pve/backup-disk/ct-share,mp=/srv/data
 ```
 
-This adds `mp0: /mnt/pve/backup-disk/ct-share,mp=/srv/data` to `/etc/pve/lxc/110.conf`. Start the container and check from inside it:
+This adds `mp0: /mnt/pve/backup-disk/ct-share,mp=/srv/data` to `/etc/pve/lxc/202.conf`. Start the container and check from inside it:
 
 ```bash
 # Inside the container

@@ -61,11 +61,13 @@ Add new roles to this table when they first appear in documentation.
 
 ## Guest IDs
 
-Proxmox VM and container IDs are unique across the whole cluster, so templates get their own ranges:
+Proxmox VM and container IDs are unique across the whole cluster. Each type gets its own range, so an ID shows the type at a glance in backup filenames, commands and alerts:
 
 | Range | Use |
 |---|---|
-| `100`–`8999` | Running VMs and containers |
+| `100`–`199` | Running VMs |
+| `200`–`299` | Running LXC containers |
+| `300`–`8999` | Reserved |
 | `9000`–`9099` | VM templates: `9000` Debian, `9001` Windows Server 2025, `9002` Windows 11 |
 | `9100`–`9199` | LXC templates: `9100` Debian, `9101` Alpine |
 

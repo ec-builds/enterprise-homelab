@@ -16,7 +16,7 @@ Examples use these placeholders:
 
 | Item | Value |
 |---|---|
-| Container | CT `112`, `wireguard-lab-01`, LAN IP `10.0.0.32` |
+| Container | CT `200`, `wireguard-lab-01`, LAN IP `10.0.0.32` |
 | LAN | `10.0.0.0/24`, gateway `10.0.0.1`, DNS `10.0.0.10` |
 | Tunnel subnet | `10.0.100.0/24`. Server `10.0.100.1`, Mac `10.0.100.2` |
 | Port | UDP `51821` |
@@ -30,7 +30,7 @@ Clone the [Debian LXC Template](../proxmox/proxmox-debian-lxc-template.md) as a 
 
 | Setting | Value |
 |---|---|
-| CT ID | `112` |
+| CT ID | `200` |
 | Hostname | `wireguard-lab-01` |
 | CPU | 1 core |
 | Memory | 512 MB, plus 512 MB swap |
@@ -38,12 +38,16 @@ Clone the [Debian LXC Template](../proxmox/proxmox-debian-lxc-template.md) as a 
 | IPv4 | Static `10.0.0.32/24`, gateway `10.0.0.1`, outside the DHCP range |
 | IPv6 | Static, left empty, unless the LAN uses IPv6 |
 
-The Proxmox kernel includes WireGuard, so nothing is needed on the host. To confirm:
+The Proxmox kernel includes WireGuard as a module, but it isn't loaded at boot, and an unprivileged container can't reliably load it itself. Load it on **every node** the container could run on, so a migration or restore to another node keeps working:
 
 ```bash
-# On the Proxmox host
-modprobe wireguard && lsmod | grep wireguard
+# On each Proxmox node, as root
+echo wireguard > /etc/modules-load.d/wireguard.conf
+modprobe wireguard
+lsmod | grep wireguard
 ```
+
+The file loads the module at every boot, and `modprobe` loads it now. `lsmod` should list `wireguard`. Its "used by" count stays `0` even when tunnels are running, because it only counts other modules. Check the tunnel itself with `wg show` inside the container.
 
 ## Install WireGuard
 
@@ -281,6 +285,7 @@ Each device gets its own key pair and peer. See [WireGuard: Add a Peer](./wiregu
 
 | Problem | Likely cause |
 |---|---|
+| `wg-quick` fails to start, with `Unknown device type` or `RTNETLINK answers: Operation not supported` | The WireGuard module isn't loaded on the node running the container. Load it as shown in [Create the Container](#create-the-container) |
 | No handshake in `wg show` | Port forward missing or not UDP, wrong `Endpoint`, an ISP or second router in front, or a wrong public key |
 | Handshake works, but nothing past the server responds | IP forwarding off, or the NAT rule missing. Check `cat /proc/sys/net/ipv4/ip_forward` and `sudo iptables -t nat -L POSTROUTING -n -v` |
 | Connection stops after the router reboots or the site's public IP changes | Wait for dynamic DNS to update, then reconnect. `PersistentKeepalive` reconnects on its own once the name resolves to the new address |

@@ -172,7 +172,10 @@ Keep the template general. Services, data, credentials and role-specific firewal
    ```bash
    sudo rm /etc/ssh/ssh_host_*
    sudo dpkg-reconfigure openssh-server
+   sudo systemctl restart ssh
    ```
+
+   `dpkg-reconfigure` may print `Could not execute systemctl`. The keys are still generated, and the restart applies them.
 
    If the clone reuses an address an older container had, clear the old entry on your workstation before connecting: `ssh-keygen -R <container-ip>`.
 7. Install the clone's service.

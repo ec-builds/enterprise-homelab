@@ -38,8 +38,8 @@ Proxmox start-at-boot order is set to follow steps 4 to 6, so a full power-on re
 
 | Path | Use |
 |---|---|
-| ASUS WireGuard | Primary remote access |
-| `monitor-lab-02` WireGuard | Interim second path, outside the Proxmox cluster |
+| WireGuard container (`wireguard-lab-01`) | Primary remote access, in the Proxmox cluster |
+| ASUS WireGuard | Break-glass access when the cluster or its node is down |
 | Proxmox web UI or node console | VM restores and node recovery |
 | Physical console | When the network itself is down |
 

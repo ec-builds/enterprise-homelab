@@ -9,7 +9,7 @@ Client setup and restores are in [UrBackup Windows Client](./urbackup-windows-cl
 > [!NOTE]
 > The official [UrBackup documentation](https://www.urbackup.org/documentation.html) is the authoritative source for installation and settings.
 
-Examples use container `111` named `urbackup-lab-01` at `10.0.0.31`, on a host whose data disk is Proxmox directory storage `backup-disk` at `/mnt/pve/backup-disk`.
+Examples use container `201` named `urbackup-lab-01` at `10.0.0.31`, on a host whose data disk is Proxmox directory storage `backup-disk` at `/mnt/pve/backup-disk`.
 
 ## Plan the Storage
 
@@ -29,7 +29,7 @@ Clone the [Debian LXC Template](../proxmox/proxmox-debian-lxc-template.md) as a 
 
 | Setting | Value |
 |---|---|
-| CT ID | `111` |
+| CT ID | `201` |
 | Hostname | `urbackup-lab-01` |
 | Memory | 2 GB, plus 1 GB swap |
 | CPU | 2 cores |
@@ -47,7 +47,7 @@ Follow [LXC Bind Mounts](../proxmox/proxmox-lxc-bind-mounts.md) to:
 
 ```bash
 # On the Proxmox host
-pct set 111 -mp0 /mnt/pve/backup-disk/urbackup,mp=/srv/urbackup
+pct set 201 -mp0 /mnt/pve/backup-disk/urbackup,mp=/srv/urbackup
 ```
 
 Leave ownership until UrBackup is installed. The `urbackup` user it runs as doesn't exist yet.
