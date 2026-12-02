@@ -13,10 +13,11 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | WireGuard | 2 | VPN server in an LXC container, adding and removing peers, port forwarding, speed testing |
 | UrBackup | 2 | Server in an LXC container, Windows clients, file and image restores |
 | AdGuard | 2 | Native install on Debian, configuration, troubleshooting, upgrades |
-| Docker | 7 | Install, concepts, container deployment, monitoring services, Portainer Server and Agent |
+| Docker | 8 | Install, concepts, container deployment, monitoring services, Portainer Server and Agent, Homepage |
 | Cisco | 4 | Console access, factory reset, SSH, syslog |
-| Monitoring | 4 | node_exporter, SNMP exporter, Uptime Kuma |
-| Logs | 3 | rsyslog, log forwarding, logrotate |
+| Monitoring | 6 | Prometheus, Grafana, node_exporter, SNMP exporter, Uptime Kuma |
+| Logs | 4 | rsyslog, log forwarding, logrotate, Loki and Alloy |
+| Jellyfin | 1 | Docker install with Intel Quick Sync hardware transcoding |
 | NUT | 3 | UPS server, clients, and the outage shutdown sequence and tests |
 | Ansible | 1 | Planned NUT client deployment to the Proxmox nodes |
 | Mac | 4 | Bootable Debian USB, Linux install, hostname, auto power-on under Linux |
