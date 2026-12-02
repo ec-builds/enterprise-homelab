@@ -66,7 +66,7 @@ Tested from outside the network, on a phone hotspot:
 | Handshake from an outside network | `wg show` reported a current handshake ✅ |
 | Split-tunnel profile | Connected, and reached the Homepage dashboard on the LAN in a browser ✅ |
 | Full-tunnel profile | Connected ✅ |
-| Node reboot, tunnel returns on its own | ⏳ Pending |
+| Node reboot, tunnel returns on its own | After rebooting `prox-lab-01`, the WireGuard module loaded and `wg-quick@wg0` started at boot with no manual steps ✅ |
 
 ## Findings
 
@@ -87,7 +87,7 @@ The reference guide was corrected for each of these.
 
 - [ ] Turn off the off-site router's OpenVPN once WireGuard has been stable
 - [x] Deploy the homelab container before the trip
-- [ ] Reboot test on the homelab node
+- [x] Reboot test on the homelab node
 - [ ] Add each device as its own peer, with its own keys
 - [ ] Retire the homelab container when WireGuard moves to OPNsense
 
