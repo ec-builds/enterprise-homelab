@@ -44,7 +44,7 @@ Each Proxmox node backs up its own VMs to its backup disk. This is the fastest r
 
 - Each job writes to its own storage on the same disk (`<node>-nightly` and `<node>-weekly`). Proxmox prunes per VM per storage, so two jobs sharing one storage would delete each other's backups.
 - Weekly runs are split across Saturday and Sunday, so one domain controller and one AdGuard instance are always up.
-- Templates are left out of both jobs. Each has one protected baseline backup in the node's general storage, where no job prunes it.
+- Both jobs use the **Exclude selected VMs** selection mode, so they back up every guest except the ones listed. New VMs and containers are protected from the moment they're created, with no job to update, and the only exclusions are the templates (`9000`–`9002` and `9100`). Because exclusions are by ID, recreating a template means updating each job's exclusion list. Each template has one protected baseline backup in the node's general storage, where no job prunes it.
 - `win11-lab-01` is in the weekly job only, to save space on `prox-lab-01`. Other Windows test clients aren't backed up.
 - Every job result emails through the Datacenter notification target, and failures also go to Discord. Success emails get filtered out once the jobs have proven themselves.
 
