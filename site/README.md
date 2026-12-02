@@ -38,6 +38,9 @@ Projects, with one collapsed group per category folder. Subfolders are flattened
 (`docs/reference/microsoft/entra/x.md` → `/reference/microsoft/x/`), so file names must be unique within a
 category. `docs/reference/README.md` is the landing page. Category labels come from the folder name; set
 exceptions in `REFERENCE_LABELS` in `src/data/reference-labels.mjs` (shared by the sidebar and the home page).
+Each new category folder needs a row in the table in `docs/reference/README.md`; the reference index check
+fails the push until the table matches the guides on disk. Its home page card icon is set in `refIcons` in
+`src/pages/index.astro`; without one it gets a plain document icon.
 
 **Plans:** `TODO-*.md` files and anything in a `planned/` folder are published with a "Planned" badge in the
 sidebar and a gray "not yet deployed" banner. The `TODO-` prefix is dropped from their URLs.
