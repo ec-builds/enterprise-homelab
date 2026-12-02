@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { referenceLabel } from './src/data/reference-labels.mjs';
 
 // One sidebar group per project folder, labelled with its README title.
 const PROJECT_DOCS = new URL('./src/content/docs/projects/', import.meta.url);
@@ -23,14 +24,13 @@ const projectGroups = fs.existsSync(PROJECT_DOCS)
       .sort((a, b) => a.label.localeCompare(b.label))
   : [];
 
-// Reference section: one collapsed group per category folder, labelled from this map (folder name otherwise).
+// Reference section: one collapsed group per category folder, labelled from src/data/reference-labels.mjs.
 const REFERENCE_DOCS = new URL('./src/content/docs/reference/', import.meta.url);
-const REFERENCE_LABELS = { nut: 'NUT', rustdesk: 'RustDesk', ssh: 'SSH' };
 const referenceGroups = fs.existsSync(REFERENCE_DOCS)
   ? fs.readdirSync(REFERENCE_DOCS, { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => ({
-        label: REFERENCE_LABELS[d.name] ?? d.name.charAt(0).toUpperCase() + d.name.slice(1),
+        label: referenceLabel(d.name),
         collapsed: true,
         items: [{ autogenerate: { directory: `reference/${d.name}` } }],
       }))
@@ -92,7 +92,7 @@ export default defineConfig({
         },
         ...(referenceGroups.length ? [{
           label: 'Reference',
-          collapsed: true,
+          collapsed: false,
           items: [...(referenceIndex ? [{ label: 'All reference', slug: 'reference' }] : []), ...referenceGroups],
         }] : []),
       ],

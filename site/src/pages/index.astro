@@ -3,7 +3,9 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Icon } from '@astrojs/starlight/components';
 import { getImage } from 'astro:assets';
 import logo from '../assets/ec-logo.png';
+import { getCollection } from 'astro:content';
 import projects from '../data/projects.json';
+import { referenceLabel } from '../data/reference-labels.mjs';
 
 const icons = {
   'active-directory-lab': 'server',
@@ -24,6 +26,26 @@ const icons = {
 const order = { Operational: 0, 'In progress': 1, Planned: 2 };
 const sorted = [...projects].sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
 const count = (s) => projects.filter((p) => p.status === s).length;
+
+// Reference guides: docs under reference/<category>/, grouped by category. Each card opens the guide at the top of
+// that category in the sidebar, sorted the way Starlight sorts it (sidebar.order, then page ID), so the group expands.
+const refIcons = {
+  adguard: 'padlock', cisco: 'random', debian: 'server', docker: 'seti:docker', linux: 'server', logs: 'analytics',
+  mac: 'laptop', microsoft: 'laptop', monitoring: 'analytics', nut: 'rocket', proxmox: 'desktop', ssh: 'padlock',
+  urbackup: 'cloud-download', windows: 'seti:windows', wireguard: 'padlock',
+};
+const sidebarCollator = new Intl.Collator('en');
+const guides = (await getCollection('docs'))
+  .filter((d) => d.id.startsWith('reference/') && d.id.split('/').length === 3)
+  .sort((a, b) => (a.data.sidebar.order ?? Number.MAX_VALUE) - (b.data.sidebar.order ?? Number.MAX_VALUE) || sidebarCollator.compare(a.id, b.id));
+const refCategories = Object.values(
+  guides.reduce((acc, g) => {
+    const dir = g.id.split('/')[1];
+    acc[dir] ??= { dir, label: referenceLabel(dir), count: 0, href: `/${g.id}/` };
+    acc[dir].count += 1;
+    return acc;
+  }, {}),
+).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
 // Starlight's hero image is 1x only; this serves a 2x copy for Retina screens.
 const hero = await getImage({ src: logo, width: 400, densities: [1, 2], format: 'webp' });
@@ -74,6 +96,7 @@ const jsonLd = JSON.stringify({
       image: { html: heroImg },
       actions: [
         { text: 'Browse projects', link: '#projects', icon: 'down-arrow' },
+        { text: 'Browse reference', link: '#reference', icon: 'down-arrow', variant: 'secondary' },
         { text: 'View on GitHub', link: 'https://github.com/ec-builds/enterprise-homelab', icon: 'github', variant: 'minimal' },
       ],
     },
@@ -99,6 +122,20 @@ const jsonLd = JSON.stringify({
             </div>
             <h3>{p.name}</h3>
             <p>{p.focus}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="reference">
+      <h2 class="ec-h2">Reference library</h2>
+      <p class="lede">{guides.length} step-by-step guides written while building the lab. Project pages link here for the how-to steps, and every link is checked automatically. <a href="/reference/">All reference</a></p>
+      <div class="grid grid--ref">
+        {refCategories.map((c) => (
+          <a class="card card--ref" href={c.href}>
+            <span class="icon"><Icon name={refIcons[c.dir] ?? 'document'} size="1.2rem" /></span>
+            <h3>{c.label}</h3>
+            <p>{c.count} {c.count === 1 ? 'guide' : 'guides'}</p>
           </a>
         ))}
       </div>
@@ -242,6 +279,19 @@ const jsonLd = JSON.stringify({
     text-decoration: none;
     color: var(--sl-color-gray-2);
     transition: border-color 150ms, transform 150ms, box-shadow 150ms;
+  }
+  .grid--ref {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+  .card--ref {
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+  }
+  .card--ref h3 {
+    margin: 0;
+  }
+  .card--ref p {
+    margin: 0;
   }
   .card:hover {
     border-color: var(--sl-color-accent);

@@ -37,7 +37,7 @@ npm run dev      # syncs the docs, then serves http://localhost:4321
 Projects, with one collapsed group per category folder. Subfolders are flattened into their category
 (`docs/reference/microsoft/entra/x.md` → `/reference/microsoft/x/`), so file names must be unique within a
 category. `docs/reference/README.md` is the landing page. Category labels come from the folder name; set
-exceptions in `REFERENCE_LABELS` in `astro.config.mjs`.
+exceptions in `REFERENCE_LABELS` in `src/data/reference-labels.mjs` (shared by the sidebar and the home page).
 
 **Plans:** `TODO-*.md` files and anything in a `planned/` folder are published with a "Planned" badge in the
 sidebar and a gray "not yet deployed" banner. The `TODO-` prefix is dropped from their URLs.
@@ -45,15 +45,23 @@ sidebar and a gray "not yet deployed" banner. The `TODO-` prefix is dropped from
 **Not published:** anything in an `archive/` folder, Markdown inside `diagrams/`, `screenshots/` or `images/` folders, and empty files. Links to those go to GitHub instead.
 Change `PLAN` or `SKIP` in the script to adjust.
 
-`public/site.js` runs on every page and does three small things: links that leave the site (GitHub, LinkedIn,
-the portfolio, outside references in the docs) open in a new tab, while links between pages stay in the same
-tab; tables wide enough to scroll sideways can be reached and scrolled with the keyboard; and task-list
-checkboxes (`- [ ]` in the docs) are labelled with their task text for screen readers.
+`public/site.js` runs on every page and handles a few small things:
+
+- Links that leave the site (GitHub, LinkedIn, the portfolio, outside references in the docs) open in a new
+  tab; links between pages stay in the same tab.
+- Tables wide enough to scroll sideways can be reached and scrolled with the keyboard.
+- Task-list checkboxes (`- [ ]` in the docs) are labelled with their task text for screen readers.
+- Back to top: the footer link scrolls smoothly, and on phones a floating button appears after 1.5 screens
+  of scrolling (on desktop, "On this page" already links back to the top).
+- On screens 700px and wider, screenshots and diagrams open in a click-to-enlarge dialog.
+- The 404 page shows the address the visitor tried.
 
 Each page starts with a small "Synced from GitHub" chip linking to the file it was built from (full path on hover).
 
 **Home page:** the project cards and status pills come from the table in `projects/README.md`.
 Keep that table's format (`| [Name](./folder/) | Focus | 🟢 Operational |`) and the cards update themselves.
+The Reference section below them has one card per category folder in `docs/reference/`, with its guide
+count; each card opens the first guide in that category's sidebar order, which expands the category.
 
 The generated folders are in `.gitignore`, and each run only updates what changed (unchanged pages and images are left alone). `sync-report.json` lists skipped files and any link the script couldn't resolve.
 
@@ -71,7 +79,8 @@ Connect the repo in Cloudflare → Workers & Pages → Create → Import a repos
 | Build watch paths | Leave the default (any change triggers a build) |
 | Custom domain | `ec-builds.com` |
 
-The sync reads `../projects`, outside the root directory. The first build log should show `[sync] 91 pages…`.
+The sync reads `../projects`, outside the root directory. The first build log should show `[sync]` with
+about 190 pages.
 If it stops with `[sync] No projects/ folder found`, leave Root directory blank and use
 `cd site && npm ci && npm run build` and `cd site && npx wrangler deploy` instead.
 
@@ -112,7 +121,7 @@ site/
 ├── public/
 │   ├── _headers            security and cache headers (CSP, HSTS, etc.)
 │   ├── .well-known/security.txt   how to report a vulnerability (RFC 9116)
-│   ├── site.js             new-tab links, keyboard-scrollable tables, checkbox labels, back to top, 404 address
+│   ├── site.js             new-tab links, keyboard-scrollable tables, checkbox labels, back to top, image enlarge, 404 address
 │   ├── og-image.png         social preview (1200×630) for LinkedIn, Slack, iMessage, etc.
 │   ├── favicon.ico, favicon-32.png        browser tab icon (simplified EC mark)
 │   ├── apple-touch-icon.png               iPhone home screen
@@ -126,6 +135,7 @@ site/
     ├── components/Pagination.astro   Previous/Next cards with project name and Planned pill
     ├── components/SocialIcons.astro  header icons: GitHub, LinkedIn, then portfolio (globe)
     ├── routeData.ts                  emoji-free tab titles; removes duplicate "Overview" in "On this page"
+    ├── data/reference-labels.mjs     display names for reference categories (AdGuard, SSH, …)
     ├── styles/theme.css              colors, fonts, tables, status pills
     └── assets/ec-logo.png
 ```

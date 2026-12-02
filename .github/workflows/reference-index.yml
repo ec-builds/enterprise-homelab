@@ -1,0 +1,24 @@
+name: Check reference index
+
+on:
+  push:
+    paths:
+      - "docs/reference/**"
+      - "scripts/ci/check-reference-index.py"
+  pull_request:
+    paths:
+      - "docs/reference/**"
+      - "scripts/ci/check-reference-index.py"
+  workflow_dispatch:        # Run by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compare the README table with the guides on disk
+        run: python3 scripts/ci/check-reference-index.py

@@ -297,6 +297,11 @@ h1#_top {
   background: #151b25;
 }
 
+/* Hero buttons: Starlight's 2rem gap separates two pill buttons too much; 1rem keeps them grouped. */
+.hero .actions {
+  column-gap: 1rem;
+}
+
 /* Hero logo is raw HTML (for the 2x copy), so size it here */
 .hero-html img {
   width: 100%;
