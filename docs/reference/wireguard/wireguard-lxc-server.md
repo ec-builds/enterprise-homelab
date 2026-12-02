@@ -70,7 +70,7 @@ sudo apt autoremove --purge -y
 
 ## Turn On IP Forwarding
 
-The container has to pass traffic between the tunnel and the LAN:
+By default, Linux drops packets addressed to other machines. A VPN gateway has to pass them on, from the tunnel to the LAN and back, so turn on IP forwarding. Without it, the tunnel connects but nothing beyond the container answers:
 
 ```bash
 # Inside the container
@@ -79,24 +79,46 @@ sudo sysctl -p /etc/sysctl.d/99-wireguard.conf
 cat /proc/sys/net/ipv4/ip_forward     # 1
 ```
 
+The file in `/etc/sysctl.d/` applies the setting at every boot, and `sysctl -p` applies it now. In an unprivileged container the setting belongs to the container's own network, so it doesn't turn the Proxmox host into a router.
+
 Apply only this file. `sudo sysctl --system` also works, but it prints `permission denied` for kernel and file system settings an unprivileged container isn't allowed to change. Those errors are expected and harmless. `sysctl` itself isn't in a normal user's path, which is why the check reads `/proc` directly.
 
 ## Create the Keys
 
+Open a root shell inside the container. Run `sudo -i` on its own: it starts a new shell, and any lines pasted after it in the same paste are lost.
+
 ```bash
-# Inside the container
 sudo -i
+```
+
+Then, in the root shell:
+
+```bash
 umask 077
 cd /etc/wireguard
 wg genkey | tee server.key | wg pubkey > server.pub
 cat server.pub                    # needed for each peer's config
 ```
 
+The key line runs three steps, each passing its output to the next:
+
+| Step | What it does |
+|---|---|
+| `wg genkey` | Generates a random private key and prints it |
+| `tee server.key` | Saves that private key to `server.key` and passes it on |
+| `wg pubkey > server.pub` | Works out the matching public key from the private key and saves it to `server.pub` |
+
+The private key proves the server's identity and stays in the container. The public key is safe to share: each peer puts it in its own config so it can recognize the server. A public key can't be turned back into the private key.
+
+`umask 077` makes new files readable by root only, so `server.key` is never readable by other users, even briefly. `sudo -i` opens a root shell first, because `/etc/wireguard` belongs to root.
+
 Private keys stay on the device that owns them. Never paste one into a document, chat or repository.
 
 ## Configure the Server
 
-As root, create `/etc/wireguard/wg0.conf`. The heredoc reads the private key straight from `server.key`, so it's never copied or pasted. Replace `<Mac public key>` first, and leave `EOF` unquoted so `$(cat ...)` is filled in:
+As root, create `/etc/wireguard/wg0.conf`. The heredoc reads the private key straight from `server.key`, so it's never copied or pasted. Leave `EOF` unquoted so `$(cat ...)` is filled in.
+
+Get the workstation's public key first. In its WireGuard app, click **+ → Add Empty Tunnel**, which creates the workstation's key pair, and copy the **public key**. You'll finish that tunnel in [Configure the Workstation](#configure-the-workstation). Replace `<Mac public key>` below with it: `wg-quick` won't start while a placeholder is left in the file.
 
 ```bash
 # Inside the container, as root
@@ -116,17 +138,26 @@ EOF
 chmod 600 /etc/wireguard/wg0.conf
 ```
 
-When pasting into a terminal, run `sudo -i` on its own first. A command that starts a new shell swallows the lines pasted after it.
+If you're no longer in the root shell, run `sudo -i` on its own first, as in [Create the Keys](#create-the-keys).
 
-The NAT rule makes tunnel traffic look like it comes from `10.0.0.32`, so LAN devices reply without any route changes on the router.
+The NAT rule is the `iptables -t nat ... -j MASQUERADE` command in `PostUp`, and `PostDown` removes it when the tunnel stops. It makes tunnel traffic look like it comes from the container's own LAN address (`10.0.0.32` in these examples), so LAN devices reply without any route changes on the router.
 
 Start it and enable it at boot:
 
 ```bash
 # Inside the container
 sudo systemctl enable --now wg-quick@wg0
+sudo systemctl status wg-quick@wg0 --no-pager
+sudo iptables -t nat -L POSTROUTING -n -v
 sudo wg show
 ```
+
+| Command | What to look for |
+|---|---|
+| `systemctl enable --now` | Starts the tunnel now and at every boot |
+| `systemctl status --no-pager` | `active (exited)`, the normal state, because `wg-quick` sets up the tunnel and exits. If it says `failed`, the last log lines say why, for example a peer key still left as a placeholder. `--no-pager` prints everything without waiting for `q` |
+| `iptables -t nat -L POSTROUTING -n -v` | Exactly one `MASQUERADE` rule, for the tunnel subnet. More than one means an older rule was left behind |
+| `wg show` | `wg0` listening on `51821`, with each peer listed |
 
 ### Manage the Service
 
@@ -141,12 +172,20 @@ The service is named after the interface, `wg-quick@wg0`, so searching for `wire
 | Logs | `journalctl -u wg-quick@wg0` |
 | Live peers and handshakes | `sudo wg show` |
 
-`wg-quick` sets the tunnel up and then exits, so `active (exited)` is the normal, healthy status. Check the NAT rule loaded with `sudo iptables -t nat -L POSTROUTING -n -v`.
+To change the tunnel subnet in `Address`, `PostUp` and `PostDown`, stop the service first, then edit the file and start it again. Stopping removes only the NAT rule that's in the file at that moment, so editing while it runs leaves the old rule loaded and makes the next stop fail:
 
-## Configure the Mac
+```bash
+sudo systemctl stop wg-quick@wg0
+sudo vi /etc/wireguard/wg0.conf
+sudo systemctl start wg-quick@wg0
+```
 
-1. Install **WireGuard** from the Mac App Store.
-2. Click **+ → Add Empty Tunnel**. The app creates the Mac's key pair. Copy its **public key** into the server's `[Peer]` block, then restart the server with `sudo systemctl restart wg-quick@wg0`.
+## Configure the Workstation
+
+Examples use a Mac. The WireGuard apps for Windows and Linux take the same config.
+
+1. Install **WireGuard**, from the Mac App Store on a Mac.
+2. Open the tunnel created in [Configure the Server](#configure-the-server). Its public key is already in the server's `[Peer]` block. If you're adding the workstation later, click **+ → Add Empty Tunnel**, copy its public key into the server's `[Peer]` block, then restart the server with `sudo systemctl restart wg-quick@wg0`.
 3. Complete the tunnel config:
 
 ```ini
