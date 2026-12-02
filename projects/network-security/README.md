@@ -48,7 +48,7 @@ The boundaries, trust model, known limitations and target design are in [Network
 | [WireGuard VPN](./02-wireguard-vpn.md) | Encrypted remote access |
 | [Wireless Security](./03-wireless-security.md) | Trusted and guest/IoT wireless controls |
 | [SSH Hardening](./04-ssh-hardening.md) | Administrative-access hardening |
-| [WireGuard in an LXC Container](./05-wireguard-lxc-server.md) | Container-based WireGuard server: deployed off-site, interim lab access until OPNsense |
+| [WireGuard in an LXC Container](./05-wireguard-lxc-server.md) | Container-based WireGuard server: deployed off-site and in the homelab (primary until OPNsense) |
 | [OPNsense on Mac mini — Hardware Validation](./opnsense-mac-mini-validation.md) | Failed firewall hardware test and the decision to use dedicated hardware |
 | [Lessons Learned](./lessons-learned.md) | Implementation and troubleshooting findings |
 
