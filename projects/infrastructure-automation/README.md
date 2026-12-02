@@ -83,7 +83,8 @@ GitHub Actions provides automated quality checks for the Enterprise Homelab repo
 | Workflow | Trigger | Purpose | Status |
 |---|---|---|---|
 | Internal Link Validation | Push / Pull Request | Validate local Markdown links and image references | 🟢 Operational |
-| External Link Monitoring | Weekly / Manual | Check external URLs and create GitHub issues for broken references | 🟡 Testing |
+| External Link Monitoring | Weekly / Manual | Check external URLs and fail the run (GitHub emails the failure) when one is broken | 🟡 Testing |
+| Reference Index Check | Push / Pull Request to `docs/reference/` / Manual | Confirm the category table in the reference README matches the guides on disk | 🟢 Operational |
 
 ### Internal Link Validation
 
@@ -118,11 +119,22 @@ The `.github/workflows/external-links.yml` workflow is intended to provide sched
 - Runs weekly on Mondays.
 - Supports manual execution through GitHub Actions.
 - Checks HTTP and HTTPS references.
-- Uses retries and timeouts to reduce transient failures.
-- Is designed to create or update a GitHub issue when broken external links are detected.
-- Does not fail the overall workflow solely because an external website is unavailable.
+- Uses retries, a 10-second wait between retries, a 20-second timeout, and at most 4 checks at a time, so
+  GitHub doesn't rate-limit the run with 503 errors.
+- Accepts 403 and 429 responses, which some sites return to automated checks even when the page exists.
+- Fails the run when a broken external link is found; GitHub's failed-workflow email is the alert.
 
-External link monitoring remains under validation.
+External link monitoring remains under validation until a scheduled run completes with these settings.
+
+### Reference Index Check
+
+The `.github/workflows/reference-index.yml` workflow runs `scripts/ci/check-reference-index.py`, which keeps
+the category table in `docs/reference/README.md` accurate.
+
+- Runs on pushes and pull requests that change `docs/reference/` or the script, and by hand from the Actions tab.
+- Counts the guides in each category folder and its subfolders (excluding `README.md` files).
+- Fails and lists every mismatch: a wrong count, a category missing from the table, or a table row with no folder.
+- Leaves the fix to a person, so the table's descriptions stay hand-written.
 
 ## Key Tasks
 
@@ -136,7 +148,7 @@ External link monitoring remains under validation.
 
 ### In Progress
 
-- [ ] Validate scheduled external link monitoring and GitHub issue creation
+- [ ] Validate scheduled external link monitoring and failure email
 
 ### Planned
 
@@ -166,7 +178,11 @@ Repository-wide CI/CD workflows are maintained separately:
 .github/
 └── workflows/
     ├── internal-links.yml
-    └── external-links.yml
+    ├── external-links.yml
+    └── reference-index.yml
+
+scripts/ci/
+└── check-reference-index.py
 ```
 
 ## Security
