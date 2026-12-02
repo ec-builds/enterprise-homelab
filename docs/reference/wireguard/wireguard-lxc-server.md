@@ -4,7 +4,7 @@
 
 How to run a WireGuard VPN server in a Debian LXC container on Proxmox, so remote devices can reach the whole LAN behind it. WireGuard is much lighter than OpenVPN, so running it on the Proxmox host's CPU instead of a home router's usually gives far higher throughput.
 
-This build is deployed at the off-site location and planned as interim remote access for the homelab; see [WireGuard in an LXC Container](../../../projects/network-security/05-wireguard-lxc-server.md).
+This build runs at the off-site location and in the homelab, where it's the primary remote access, with the router's WireGuard kept as break-glass access; see [WireGuard in an LXC Container](../../../projects/network-security/05-wireguard-lxc-server.md).
 
 The server gets its own container rather than running on the Proxmox host or alongside another service. It's the only thing exposed to the internet, through a single forwarded UDP port.
 
@@ -85,7 +85,7 @@ Apply only this file. `sudo sysctl --system` also works, but it prints `permissi
 
 ## Create the Keys
 
-Open a root shell inside the container. Run `sudo -i` on its own: it starts a new shell, and any lines pasted after it in the same paste are lost.
+Open a root shell inside the container, because `/etc/wireguard` belongs to root. Run `sudo -i` on its own: it starts a new shell, and any lines pasted after it in the same paste are lost.
 
 ```bash
 sudo -i
@@ -110,7 +110,7 @@ The key line runs three steps, each passing its output to the next:
 
 The private key proves the server's identity and stays in the container. The public key is safe to share: each peer puts it in its own config so it can recognize the server. A public key can't be turned back into the private key.
 
-`umask 077` makes new files readable by root only, so `server.key` is never readable by other users, even briefly. `sudo -i` opens a root shell first, because `/etc/wireguard` belongs to root.
+`umask 077` makes new files readable by root only, so `server.key` is never readable by other users, even briefly.
 
 Private keys stay on the device that owns them. Never paste one into a document, chat or repository.
 
@@ -118,7 +118,7 @@ Private keys stay on the device that owns them. Never paste one into a document,
 
 As root, create `/etc/wireguard/wg0.conf`. The heredoc reads the private key straight from `server.key`, so it's never copied or pasted. Leave `EOF` unquoted so `$(cat ...)` is filled in.
 
-Get the workstation's public key first. In its WireGuard app, click **+ → Add Empty Tunnel**, which creates the workstation's key pair, and copy the **public key**. You'll finish that tunnel in [Configure the Workstation](#configure-the-workstation). Replace `<Mac public key>` below with it: `wg-quick` won't start while a placeholder is left in the file.
+Get the workstation's public key first. Install **WireGuard** on the workstation (from the Mac App Store on a Mac), then click **+ → Add Empty Tunnel**, which creates the workstation's key pair, and copy the **public key**. You'll finish that tunnel in [Configure the Workstation](#configure-the-workstation). Replace `<Mac public key>` below with it: `wg-quick` won't start while a placeholder is left in the file.
 
 ```bash
 # Inside the container, as root
@@ -184,7 +184,7 @@ sudo systemctl start wg-quick@wg0
 
 Examples use a Mac. The WireGuard apps for Windows and Linux take the same config.
 
-1. Install **WireGuard**, from the Mac App Store on a Mac.
+1. Install the WireGuard app if you haven't already.
 2. Open the tunnel created in [Configure the Server](#configure-the-server). Its public key is already in the server's `[Peer]` block. If you're adding the workstation later, click **+ → Add Empty Tunnel**, copy its public key into the server's `[Peer]` block, then restart the server with `sudo systemctl restart wg-quick@wg0`.
 3. Complete the tunnel config:
 
