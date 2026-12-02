@@ -77,6 +77,7 @@ Proxmox VM and container IDs are unique across the whole cluster. Each type gets
 |---|---|
 | `lab.example.com` | Active Directory forest, domain, and internal DNS namespace |
 | `LAB` | NetBIOS domain name |
+| `svc.example.com` | Service names published through the reverse proxy, kept separate from the AD domain |
 | `example.com` | Any other internal or example domain |
 
 `example.com` is reserved for documentation and never resolves to a real service.

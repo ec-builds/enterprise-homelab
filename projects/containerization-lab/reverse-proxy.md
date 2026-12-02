@@ -2,8 +2,6 @@
 
 Deployment of a reverse proxy for web services hosted within the Docker lab.
 
-Currently this is pending DNS deployment
-
 ## Overview
 
 **Service:** Nginx Proxy Manager (NPM)  
@@ -21,7 +19,15 @@ http://<docker-host>:3001
 http://<docker-host>:8096
 ```
 
-services can eventually be accessed through DNS hostnames and HTTPS.
+services can eventually be accessed through DNS hostnames and HTTPS, under a service namespace kept separate from the AD domain:
+
+```text
+https://homepage.svc.example.com
+https://uptime.svc.example.com
+https://jellyfin.svc.example.com
+```
+
+A Let's Encrypt wildcard certificate for `*.svc.example.com`, issued and renewed by NPM through the Cloudflare DNS challenge, covers every service. The reasoning is in the [Reverse Proxy Deployment Plan](./TODO-reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
 
 ```text
 Client

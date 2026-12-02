@@ -122,7 +122,7 @@ Hybrid Identity                ░░░░░░░░░░  Future
 - [ ] [PKI implementation](./TODO-pki-implementation-plan.md): issuance, trust distribution, renewal, and revocation
 - [ ] Hybrid identity with Microsoft Entra ID
 
-AD CS will issue certificates; it will not act as a reverse proxy. Nginx Proxy Manager remains part of the [Containerization Lab](../containerization-lab/).
+AD CS will issue certificates; it will not act as a reverse proxy. Nginx Proxy Manager remains part of the [Containerization Lab](../containerization-lab/) and uses a Let's Encrypt wildcard for its `svc` service names.
 
 ## Documentation
 
