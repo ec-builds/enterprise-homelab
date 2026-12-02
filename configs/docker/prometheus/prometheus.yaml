@@ -1,21 +1,184 @@
 # source: https://prometheus.io/docs/prometheus/latest/configuration/configuration/
 # example: https://github.com/prometheus/prometheus/blob/main/documentation/examples/prometheus.yml
-
+#
+# Sanitized copy of the live configuration on monitor-lab-01. Names follow the
+# placeholder scheme in docs/standards/naming-conventions.md.
+#
 # targets: endpoints Prometheus scrapes; can use container names, IP addresses,
-# or DNS names as long as they are reachable from Prometheus
+# or DNS names as long as they are reachable from Prometheus.
+#
+# No alerting or rule_files blocks yet: they're added when Alertmanager is
+# deployed. See "Add Alert Rules" in docs/reference/monitoring/prometheus-install.md.
+#
+# SNMP auth values (synology_v3, cisco_v3) are profile names. The credentials
+# themselves are in SNMP Exporter's snmp.yml, which is not in this repository.
 
 global:
   scrape_interval: 15s
-
-alerting:
-  alertmanagers:
-    - scheme: http
-      static_configs:
-        - targets:
-            - alertmanager:9093
-
-rule_files:
-  - "/etc/prometheus/rules/*.yaml"
+  evaluation_interval: 15s
 
 scrape_configs:
-  # your scrape targets here
+
+  # ------------------------------------------------------------
+  # Prometheus Self-Monitoring
+  # ------------------------------------------------------------
+  - job_name: "prometheus"
+    static_configs:
+      - targets:
+          - "localhost:9090"
+        labels:
+          host: "prometheus"
+
+
+  # ------------------------------------------------------------
+  # Proxmox Hosts - Node Exporter
+  # ------------------------------------------------------------
+  - job_name: "node-exporter-proxmox"
+    static_configs:
+      - targets:
+          - "prox-lab-01.lab.example.com:9100"
+        labels:
+          host: "prox-lab-01"
+
+      - targets:
+          - "prox-lab-02.lab.example.com:9100"
+        labels:
+          host: "prox-lab-02"
+
+      - targets:
+          - "prox-lab-03.lab.example.com:9100"
+        labels:
+          host: "prox-lab-03"
+
+
+  # ------------------------------------------------------------
+  # Linux VMs - Node Exporter
+  # ------------------------------------------------------------
+  - job_name: "node-exporter-vm"
+    static_configs:
+      - targets:
+          - "media-lab-01.lab.example.com:9100"
+        labels:
+          host: "media-lab-01"
+
+      - targets:
+          - "monitor-lab-01.lab.example.com:9100"
+        labels:
+          host: "monitor-lab-01"
+
+      - targets:
+          - "docker-lab-01.lab.example.com:9100"
+        labels:
+          host: "docker-lab-01"
+
+
+  # ------------------------------------------------------------
+  # Synology NAS - SNMP
+  # ------------------------------------------------------------
+  - job_name: "snmp-synology"
+
+    metrics_path: /snmp
+
+    params:
+      module: [synology]
+      auth: [synology_v3]
+
+    static_configs:
+      - targets:
+          - "nas-lab.lab.example.com"
+        labels:
+          host: "Synology (NAS)"
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+
+  # ------------------------------------------------------------
+  # Synology NAS - Network Interfaces
+  # ------------------------------------------------------------
+  - job_name: "snmp-synology-network"
+
+    metrics_path: /snmp
+
+    params:
+      module: [if_mib]
+      auth: [synology_v3]
+
+    static_configs:
+      - targets:
+          - "nas-lab.lab.example.com"
+        labels:
+          host: "Synology (NAS)"
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+
+  # ------------------------------------------------------------
+  # Synology NAS - Storage
+  # ------------------------------------------------------------
+  - job_name: "snmp-synology-storage"
+
+    metrics_path: /snmp
+
+    params:
+      module: [hrStorage]
+      auth: [synology_v3]
+
+    static_configs:
+      - targets:
+          - "nas-lab.lab.example.com"
+        labels:
+          host: "Synology (NAS)"
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: snmp-exporter:9116
+
+
+  # ------------------------------------------------------------
+  # Cisco Switch - SNMP
+  # ------------------------------------------------------------
+  - job_name: "snmp-cisco"
+
+    metrics_path: /snmp
+
+    params:
+      module: [if_mib]
+      auth: [cisco_v3]
+
+    static_configs:
+      - targets:
+          - "switch-lab-01.lab.example.com"
+        labels:
+          host: "switch-lab-01"
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: snmp-exporter:9116
