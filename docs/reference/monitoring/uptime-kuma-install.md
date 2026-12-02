@@ -125,7 +125,7 @@ Docker Compose will:
 1. Download the image if required.
 2. Create the Docker network.
 3. Create the Docker volume.
-4. Create and start the container. ([GitHub](https://github.com/louislam/uptime-kuma/blob/master/compose.yaml))
+4. Create and start the container. ([Compose file](../../../configs/docker/uptime-kuma/docker-compose.yaml))
 
 
 

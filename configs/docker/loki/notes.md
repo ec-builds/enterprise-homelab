@@ -236,7 +236,6 @@ sudo find /opt/docker/loki/data -maxdepth 2 -type d
 ## Sources
 
 - https://github.com/grafana/loki
-- https://github.com/grafana/loki/blob/main/cmd/loki/loki-docker-config.yaml
 - https://grafana.com/docs/loki/latest/configure/
 - https://grafana.com/docs/loki/latest/configure/examples/configuration-examples/
 - https://grafana.com/docs/loki/latest/operations/storage/retention/

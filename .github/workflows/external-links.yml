@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   lychee:
@@ -30,12 +29,4 @@ jobs:
             --timeout 20
             --exclude-path '__MACOSX'
             '**/*.md'
-          fail: false
-
-      - name: Open or update issue
-        if: steps.lychee.outputs.exit_code != '0'
-        uses: peter-evans/create-issue-from-file@v5
-        with:
-          title: "Broken external links"
-          content-filepath: ./lychee/out.md
-          labels: documentation, links
+          fail: true
