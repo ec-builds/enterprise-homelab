@@ -32,7 +32,7 @@ const count = (s) => projects.filter((p) => p.status === s).length;
 const refIcons = {
   adguard: 'padlock', cisco: 'random', debian: 'server', docker: 'seti:docker', linux: 'server', logs: 'analytics',
   mac: 'laptop', microsoft: 'laptop', monitoring: 'analytics', nut: 'rocket', proxmox: 'desktop', ssh: 'padlock',
-  urbackup: 'cloud-download', windows: 'seti:windows', wireguard: 'padlock',
+  jellyfin: 'seti:video', urbackup: 'cloud-download', windows: 'seti:windows', wireguard: 'padlock',
 };
 const sidebarCollator = new Intl.Collator('en');
 const guides = (await getCollection('docs'))
