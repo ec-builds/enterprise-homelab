@@ -121,15 +121,19 @@ This uses Bash's built-in TCP test, so it needs no extra tools. If it prints `no
 
 ![Docker Standalone connection options with Agent selected under More options](../../../diagrams/screenshots/portainer/portainer-add-environment-02.png)
 
-5. The page shows the Agent install command. Skip it: the Agent is already running from the Compose file.
-6. Fill in the environment details:
+5. The page shows a `docker run` command for installing the Agent. Don't run it: the Agent is already running from the Compose file.
+6. Fill in the environment details below the command:
 
 | Field | Value |
 |---|---|
 | Name | `monitor-lab-01 - agent` |
-| Environment address | `10.0.0.70:9001` (the address only, no `https://`) |
+| Environment URL | `10.0.0.70:9001`, the address and port only, no `https://` |
+
+![Agent selected, with the install command, the Name and Environment URL fields, and the Connect button below it](../../../diagrams/screenshots/portainer/portainer-add-environment-03.png)
 
 7. Choose **Connect**, then **Close**.
+
+Portainer's command also mounts the whole host filesystem (`-v /:/host`), which its host file browser uses. The lab's Compose file doesn't, so the Agent can reach Docker on the host but not the rest of its files.
 
 ## Test
 
@@ -179,7 +183,7 @@ docker compose down
 | **Connect** fails, or the environment shows **Down** | Wrong address or port, the address was entered with `https://`, or the Agent host is off |
 | The environment connects but some pages show errors | The Agent and Server versions don't match. Set both to the same tag |
 | **Browse** on a volume fails | The `/var/lib/docker/volumes` mount is missing from the Compose file |
-| The environment went **Down** after the host's IP changed | Update **Environment address** under **Environment-related → Environments** |
+| The environment went **Down** after the host's IP changed | Update **Environment URL** under **Environment-related → Environments** |
 
 ## Related Documentation
 
