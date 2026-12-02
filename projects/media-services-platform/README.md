@@ -118,7 +118,7 @@ Persistent container mappings:
 
 Application configuration therefore persists independently of the Jellyfin container itself. Containers can be recreated or upgraded without storing persistent application state inside the container filesystem.
 
-For a detailed Docker Compose configuration example, see [Jellyfin Docker Compose YAML](../../configs/docker/jellyfin/docker-compose.yaml).
+For a detailed Docker Compose configuration example, see [Jellyfin Docker Compose YAML](../../configs/docker/jellyfin/docker-compose.yaml). Install and hardware transcoding steps are in [Jellyfin in Docker with Intel Quick Sync](../../docs/reference/jellyfin/jellyfin-docker-install.md).
 
 For additional design details, see [Architecture](./architecture.md).
 

@@ -4,7 +4,7 @@
 
 Grafana is the dashboard and investigation interface for the homelab's monitoring. It runs as a Docker service on `monitor-lab-01` and reads metrics from **Prometheus** and logs from **Loki**.
 
-This page covers Grafana's role and its two dashboards. Collection pipelines, queries, alerting and troubleshooting are documented in the [Infrastructure Monitoring](../infrastructure-monitoring/README.md) project.
+This page covers Grafana's role and its two dashboards. Collection pipelines, queries, alerting and troubleshooting are documented in the [Infrastructure Monitoring](../infrastructure-monitoring/README.md) project. Install, data source and dashboard import steps are in [Grafana Installation](../../docs/reference/monitoring/grafana-install.md).
 
 ## Dashboards
 

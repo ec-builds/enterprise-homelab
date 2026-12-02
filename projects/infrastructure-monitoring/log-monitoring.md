@@ -1,6 +1,6 @@
 # Log Monitoring
 
-How the homelab's logs are collected, labeled, stored, queried and displayed with rsyslog, Grafana Alloy, Loki and Grafana.
+How the homelab's logs are collected, labeled, stored, queried and displayed with rsyslog, Grafana Alloy, Loki and Grafana. Install steps for Loki and Alloy are in [Loki and Alloy Installation](../../docs/reference/logs/loki-alloy-install.md).
 
 ![Grafana Logs Dashboard](./diagrams/grafana-logs-overview.png)
 

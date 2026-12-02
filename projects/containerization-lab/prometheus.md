@@ -207,6 +207,7 @@ indicates that the target is being successfully scraped.
 
 ## References
 
+- [Prometheus Installation](../../docs/reference/monitoring/prometheus-install.md) — install, scrape targets, alert rules and updates
 - Infrastructure Monitoring — metrics architecture and monitoring strategy
 - `infrastructure-monitoring/metric-monitoring.md`
 - `infrastructure-monitoring/alerting.md`
