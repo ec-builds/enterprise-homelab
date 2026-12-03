@@ -16,7 +16,7 @@ services:
       - ./config/images:/app/public/images
 
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: docker-lab-01.lab.example.com:3000,homepage.lab.example.com:3000,10.0.0.60:3000
+      HOMEPAGE_ALLOWED_HOSTS: homepage.svc.example.com,10.0.0.60:3000
 
     networks:
       - homepage

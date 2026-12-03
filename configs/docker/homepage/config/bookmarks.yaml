@@ -26,3 +26,30 @@
     - Self-Hosted Apps:
         - icon: "mdi-apps-#38bdf8"
           href: https://selfh.st/apps/
+
+# Break-glass list: direct IP:port links to the systems you'd need if Nginx
+# Proxy Manager or DNS goes down, when the svc names won't load. The live
+# file lists the router, both DNS servers, NPM's admin, the Proxmox nodes,
+# the backup server, the NAS and both Uptime Kuma instances.
+# Keep it as the last group so it sits at the bottom of the page.
+
+- Direct access:
+    - Router:
+        - icon: asus.png
+          href: https://10.0.0.1:8443
+
+    - AdGuard 01:
+        - icon: adguard-home.png
+          href: http://10.0.0.12
+
+    - Nginx Proxy Manager:
+        - icon: nginx-proxy-manager.png
+          href: http://10.0.0.60:81
+
+    - prox-lab-01:
+        - icon: proxmox.png
+          href: https://10.0.0.20:8006
+
+    - Uptime Kuma 01:
+        - icon: uptime-kuma.png
+          href: http://10.0.0.70:3001

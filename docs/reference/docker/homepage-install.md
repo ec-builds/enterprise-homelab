@@ -10,7 +10,7 @@ Examples use these placeholders:
 |---|---|
 | Docker host | `docker-lab-01`, `10.0.0.60` |
 | Project directory | `/opt/docker/homepage` |
-| Addresses | `http://homepage.lab.example.com:3000`, `http://docker-lab-01.lab.example.com:3000` or `http://10.0.0.60:3000` |
+| Addresses | `https://homepage.svc.example.com` through Nginx Proxy Manager, or `http://10.0.0.60:3000` directly |
 
 The Compose file is [configs/docker/homepage/docker-compose.yaml](../../../configs/docker/homepage/docker-compose.yaml), and templates for the page's config files are in [configs/docker/homepage/config/](../../../configs/docker/homepage/config/).
 
@@ -18,7 +18,7 @@ The Compose file is [configs/docker/homepage/docker-compose.yaml](../../../confi
 
 - Docker and Docker Compose are installed; see [Docker Installation](./docker-installation.md).
 - Decide which names you'll use to open the page. Homepage refuses requests for any host name that isn't listed in `HOMEPAGE_ALLOWED_HOSTS`.
-- For a friendly name like `homepage.lab.example.com`, create a DNS CNAME pointing to `docker-lab-01` first.
+- For a friendly HTTPS name like `homepage.svc.example.com`, set up a proxy host in Nginx Proxy Manager; see [Nginx Proxy Manager Installation](./nginx-proxy-manager-install.md).
 
 ## Create the Project Directory
 
@@ -49,7 +49,7 @@ services:
       - ./config/images:/app/public/images
 
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: docker-lab-01.lab.example.com:3000,homepage.lab.example.com:3000,10.0.0.60:3000
+      HOMEPAGE_ALLOWED_HOSTS: homepage.svc.example.com,10.0.0.60:3000
 
     networks:
       - homepage
@@ -63,7 +63,7 @@ networks:
 |---|---|
 | `./config:/app/config` | The YAML files that define the page |
 | `./config/images:/app/public/images` | Your own icons and background image, served at `/images/<file>` |
-| `HOMEPAGE_ALLOWED_HOSTS` | Every `host:port` the page is opened by, separated by commas: the host's name, the friendly name, and the IP address |
+| `HOMEPAGE_ALLOWED_HOSTS` | Every address the page is opened by, separated by commas: the `svc` name through Nginx Proxy Manager, with no port because HTTPS uses the standard port, and `IP:3000` for direct access when the proxy is down. Changes need `docker compose up -d`; `docker compose restart` doesn't reload environment variables |
 | No Docker socket | Homepage can show container status if given the socket, but the lab doesn't use that, so it gets no access to Docker |
 
 ## Start Homepage
@@ -116,6 +116,8 @@ A list in `bookmarks.yaml`:
           href: https://dash.cloudflare.com
 ```
 
+Once services are behind Nginx Proxy Manager, point the tiles at their `svc` names, and add a **Direct access** bookmark group at the bottom with `IP:port` links to the systems you'd need if the proxy or DNS goes down: the router, the DNS servers, NPM's admin interface, the Proxmox nodes and Uptime Kuma. The bookmarks template has an example.
+
 Names like `proxmox.png` come from Homepage's built-in icon set. Put your own icons in `config/images` and refer to them as `/images/<file>`.
 
 The top bar in `widgets.yaml`:
@@ -146,7 +148,7 @@ When the layout changes, update the templates in the repository to match. Keep t
 | Check | Expected |
 |---|---|
 | `docker compose ps` | `homepage` is `Up` |
-| Open `http://homepage.lab.example.com:3000` | The page loads with your sections |
+| Open `https://homepage.svc.example.com` and `http://10.0.0.60:3000` | The page loads with your sections both ways |
 | Open it by a name not in `HOMEPAGE_ALLOWED_HOSTS` | The page doesn't load, and `docker compose logs homepage` shows a host validation message, which shows the check works |
 | Edit a tile's description and refresh | The change shows without restarting |
 | Click a few tiles | Each opens the right interface |

@@ -13,7 +13,7 @@
 - <Section Name>:
     - <Service Name>:
         icon: <icon>.png
-        href: https://<host>.lab.example.com:<port>
+        href: https://<service>.svc.example.com   # through Nginx Proxy Manager
         description: <What it is>
 
     - <Service Name>:
@@ -25,10 +25,10 @@
 - Infrastructure:
     - prox-lab-01:
         icon: proxmox.png
-        href: https://prox-lab-01.lab.example.com:8006
+        href: https://prox01.svc.example.com
         description: Proxmox VE Host
 
     - Portainer:
         icon: portainer.svg
-        href: https://portainer.lab.example.com:9443
+        href: https://portainer.svc.example.com
         description: Docker Management
