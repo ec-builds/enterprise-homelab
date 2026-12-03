@@ -105,9 +105,9 @@ Wait until the logs settle without errors, then press Ctrl+C.
 
 ## Sign In and Secure the Admin Account
 
-1. Open `http://10.0.0.60:81`. The page shows **Login to your account**, with the version underneath.
-2. Sign in with NPM's default account, `admin@example.com` and password `changeme`.
-3. Replace the default account straight away. From the account menu (the avatar at the top right), use **Edit Profile** to set your own name and email address, and **Change Password** to set a strong password. Store it in the password manager. Use a role-style name rather than a personal one, and an email address you keep for the lab.
+1. Open `http://10.0.0.60:81`.
+2. On first start, NPM asks you to create the administrator account: your name, an email address and a password. Use a role-style name rather than a personal one, an email address you keep for the lab, and a strong password stored in the password manager. There are no default credentials to change.
+3. Sign in with the new account. The sign-in page shows the NPM version underneath. Profile and password changes later are under the account menu (the avatar at the top right): **Edit Profile** and **Change Password**.
 4. From the same menu, choose **Two-Factor Auth** and turn it on with your authenticator app. Save the backup codes in the password manager too.
 
 Anyone who signs in to NPM can redirect any service name anywhere, so the admin account is worth protecting like a server admin account.
@@ -135,26 +135,48 @@ The token can only change DNS records in this one zone. It can't touch other zon
 
 ## Request the Wildcard Certificate
 
-1. In NPM, go to **Certificates** in the top menu, then **Add Certificate → Let's Encrypt**.
+1. In NPM, go to **Certificates** in the top menu, then **Add Certificate → Let's Encrypt via DNS**. Don't use **Let's Encrypt via HTTP**: it needs port 80 reachable from the internet, which the lab doesn't allow.
 
-2. Under **Domain Names**, enter `*.svc.example.com`.
-3. Turn on **Use a DNS Challenge**, and choose **Cloudflare** as the provider.
-4. In the credentials box, replace the sample token with yours:
+![NPM Certificates page with the Add Certificate menu open, showing Let's Encrypt via HTTP, Let's Encrypt via DNS and Custom Certificate](../../../diagrams/screenshots/nginx-proxy-manager/npm-add-certificate-dns.png)
+
+2. The **Add Let's Encrypt via DNS** form opens.
+3. In **Domain Names**, type `*.svc.example.com` and press Enter to add it.
+4. Leave **Key Type** on **ECDSA 256**. It's faster and more secure than RSA, and every current browser supports it. Choose RSA only if an old device can't connect.
+5. In **DNS Provider**, choose **Cloudflare**. A **Credentials File Content** box appears with a sample token.
+6. Replace the sample value after `dns_cloudflare_api_token=` with your token, keeping the line otherwise as it is:
 
 ```ini
-dns_cloudflare_api_token = <cloudflare-api-token>
+# Cloudflare API token
+dns_cloudflare_api_token=<cloudflare-api-token>
 ```
 
-5. Leave **Propagation Seconds** empty, or set it to `60` if the request fails with a DNS timeout.
-6. Agree to the Let's Encrypt terms and save.
+7. Leave **Propagation Seconds** empty to use the plugin's default. If the request fails with a DNS timeout, set it to `60` and try again.
 
-NPM creates a `_acme-challenge.svc.example.com` record through the API, Let's Encrypt checks it, and NPM removes it. It takes about a minute. The certificate then shows in the list with its expiry date, about 90 days out, and NPM renews it automatically before then.
+![NPM Add Let's Encrypt via DNS form with Cloudflare selected, the sample credentials, and Propagation Seconds empty](../../../diagrams/screenshots/nginx-proxy-manager/npm-letsencrypt-dns-form.png)
+
+8. Choose **Save**.
+
+NPM warns under the credentials box that the token is stored as plain text in its database and in a file. That's why `./data` is treated as a secret, and why the token is scoped to DNS edits on one zone.
+
+NPM creates a `_acme-challenge.svc.example.com` record through the API, Let's Encrypt checks it, and NPM removes it. It takes about a minute. The certificate then shows in **Certificates** with **Provider** `Let's Encrypt – cloudflare` and an expiry about 90 days out, and NPM renews it automatically before then. Its **Status** shows **Not Used** until a proxy host uses it.
 
 Every certificate Let's Encrypt issues is published in public Certificate Transparency logs. The wildcard means only `*.svc.example.com` appears there, not the name of each service.
 
 ## Point the Names at NPM
 
-On a domain controller, create an AD-integrated zone for `svc.example.com` with a wildcard record pointing at NPM. In PowerShell as a domain admin:
+On a domain controller, create an AD-integrated zone for `svc.example.com` with a wildcard record pointing at NPM. Use either DNS Manager or PowerShell.
+
+**In DNS Manager:**
+
+1. Open **DNS Manager**, expand the server, right-click **Forward Lookup Zones** and choose **New Zone**.
+2. Choose **Primary zone**, and keep **Store the zone in Active Directory** ticked.
+3. For replication, choose **To all DNS servers running on domain controllers in this forest**, or **in this domain** to keep it on this domain's DCs.
+4. Set **Zone name** to `svc.example.com`.
+5. Choose **Allow only secure dynamic updates**, then **Finish**.
+6. Right-click the new `svc.example.com` zone and choose **New Alias (CNAME)**.
+7. Set **Alias name** to `*`, and **Fully qualified domain name (FQDN) for target host** to `docker-lab-01.lab.example.com`. The **Fully qualified domain name (FQDN)** line shows `*.svc.example.com.`. Leave **Allow any authenticated user to update all DNS records with the same name** unticked, then choose **OK**.
+
+**In PowerShell** as a domain admin, the same two steps:
 
 ```powershell
 Add-DnsServerPrimaryZone -Name "svc.example.com" -ReplicationScope "Forest"
@@ -177,20 +199,30 @@ It should return `docker-lab-01` and `10.0.0.60`.
 
 ## Add a Proxy Host
 
-1. Go to **Hosts → Proxy Hosts → Add Proxy Host**.
-2. On the **Details** tab:
+1. Go to **Hosts → Proxy Hosts → Add Proxy Host**. The form has three tabs: **Details**, **Custom Locations** and **SSL**.
 
-| Field | Value |
+![NPM Add Proxy Host form, Details tab, with Domain Names, Scheme, Forward Hostname / IP, Forward Port, Access List and the three options](../../../diagrams/screenshots/nginx-proxy-manager/npm-add-proxy-host.png)
+
+2. Fill in the **Details** tab. Example for Grafana:
+
+| Field | Example: Grafana |
 |---|---|
-| Domain Names | `grafana.svc.example.com` |
-| Scheme | `http`, or `https` if the service only answers on HTTPS |
-| Forward Hostname / IP | `10.0.0.70`, or a container name for a service on the `proxy` network |
+| Domain Names | `grafana.svc.example.com`, then press Enter so it becomes a tag |
+| Scheme | `http` |
+| Forward Hostname / IP | `10.0.0.70` |
 | Forward Port | `3000` |
+| Access List | **Publicly Accessible**. Nothing is forwarded on the router, so this still means LAN and VPN only. See [Security](#security) to limit it further |
+| Cache Assets | Off. Caching can serve stale pages from dashboards and admin interfaces |
 | Block Common Exploits | On |
-| Websockets Support | On if the service needs it (see the table below) |
+| Websockets Support | On. Grafana's live panels use it |
 
-3. On the **SSL** tab, choose the `*.svc.example.com` certificate, then turn on **Force SSL** and **HTTP/2 Support**. Leave **HSTS** off until the host has been tested.
-4. Save, then open `https://grafana.svc.example.com`.
+![NPM Add Proxy Host Details tab filled in for Grafana: grafana.svc.example.com, http, 10.0.0.70, port 3000, Block Common Exploits and Websockets Support on](../../../diagrams/screenshots/nginx-proxy-manager/npm-proxy-host-grafana-example.png)
+
+**Block Common Exploits** and **Websockets Support** are on for every lab host: neither breaks a service that doesn't need it, and leaving websockets on avoids consoles and live pages failing later. For other services, change the name, scheme, address and port using the table below. A service on the same Docker host as NPM can use its container name as **Forward Hostname / IP** if it's on the `proxy` network.
+
+3. Leave the **Custom Locations** tab empty. It's for sending one path, such as `/api`, to a different backend, which none of the lab's services need.
+4. On the **SSL** tab, open **SSL Certificate** and choose the existing `*.svc.example.com` certificate. Don't choose **Request a new Certificate**: that issues a separate certificate for this one name, which puts the service's name in the public Certificate Transparency logs. Then turn on **Force SSL** and **HTTP/2 Support**. Leave **HSTS Enabled** and **HSTS Sub-domains** off; they stay greyed out until **Force SSL** is on. If the public domain already sends HSTS with `includeSubDomains`, as `example.com` does for its public site, browsers already insist on HTTPS for every `svc` name, so per-host HSTS adds nothing. Under **Advanced**, leave **Trust Upstream Forwarded Proto Headers** off: it's only for when another proxy sits in front of NPM, which isn't the case here.
+5. Choose **Save**, then open `https://grafana.svc.example.com`.
 
 Settings for the lab's services:
 
@@ -202,7 +234,8 @@ Settings for the lab's services:
 | Jellyfin | `10.0.0.80:8096` | `http` | On | |
 | Portainer | `10.0.0.60:9443` | `https` | On | Portainer only answers on HTTPS |
 | Proxmox VE | `10.0.0.20:8006` | `https` | On | The console needs websockets |
-| Homepage | `homepage:3000` if on the `proxy` network, else `10.0.0.60:3000` | `http` | Off | Add `homepage.svc.example.com` to `HOMEPAGE_ALLOWED_HOSTS` |
+| Homepage | `homepage:3000` if on the `proxy` network, else `10.0.0.60:3000` | `http` | Off | Add `homepage.svc.example.com` to `HOMEPAGE_ALLOWED_HOSTS`, with no port, then run `docker compose up -d` |
+| Home Assistant | `10.0.0.43:80` | `http` | On | Trust NPM first, or Home Assistant answers **400 Bad Request**. On current versions, go to **Settings → System → Network**, then the **HTTP server** section: under **Reverse proxy**, turn on **Trust X-Forwarded-For** and add NPM's host as `10.0.0.60/32` |
 
 Services on other hosts are reached by `IP:port`, so the traffic between NPM and them is plain HTTP on the LAN for the `http` ones. The browser-to-NPM part is always encrypted.
 
@@ -223,7 +256,7 @@ NPM becomes the usual way in, so plan for it being down:
 | `https://grafana.svc.example.com` in Chrome and Safari | Opens with a padlock, no warning to click past |
 | `http://grafana.svc.example.com` | Redirects to `https://` |
 | The certificate check below | Issuer is Let's Encrypt, name is `*.svc.example.com` |
-| **Certificates** in NPM | The certificate shows an expiry about 90 days out |
+| **Certificates** in NPM | The certificate shows an expiry about 90 days out, and **Status** is **In Use** once a proxy host uses it |
 | Stop NPM, then open `http://10.0.0.70:3000` | The service still works directly |
 
 Check the certificate from a terminal:
@@ -259,7 +292,7 @@ Both contain secrets. Never commit them, and protect backups like credentials.
 
 - Port 81 is LAN only, and so are 80 and 443. Nothing is forwarded on the router.
 - The Cloudflare token can only edit DNS in one zone. If it leaks, revoke it in Cloudflare and create a new one.
-- Turn on **HSTS** for a host only after it works over HTTPS. Once a browser has seen HSTS, it refuses plain HTTP to that name until the HSTS time runs out.
+- Per-host HSTS is left off. The public domain's own HSTS header already covers the `svc` names in browsers that have visited the public site, and **Force SSL** redirects everyone else. If you turn it on for a host, do it only after that host works over HTTPS: once a browser has seen HSTS, it refuses plain HTTP to that name until the HSTS time runs out.
 - NPM isn't a login wall. Every service keeps its own sign-in. For an extra layer, NPM's **Access Lists** can limit a host to LAN and VPN addresses.
 - The hop from NPM to a service on another host is plain HTTP for `http` backends. That's accepted for the LAN; use `https` backends where the service supports them.
 
@@ -275,6 +308,7 @@ Both contain secrets. Never commit them, and protect backups like credentials.
 | **502 Bad Gateway** | Wrong forward address or port, the service is down, or the wrong scheme. Portainer and Proxmox need `https` |
 | Proxmox console or Uptime Kuma live updates don't work | **Websockets Support** is off on that proxy host |
 | Homepage won't load through NPM | The `svc` name isn't in `HOMEPAGE_ALLOWED_HOSTS` |
+| Home Assistant shows **400: Bad Request** through NPM, and its log says a request from a reverse proxy was received but the HTTP integration isn't set up for reverse proxies | Home Assistant doesn't trust NPM yet. Turn on **Trust X-Forwarded-For** and add NPM's host as a trusted proxy under **Settings → System → Network → HTTP server → Reverse proxy**. On current versions, an `http:` block in `configuration.yaml` is ignored |
 | A browser keeps forcing HTTPS on a name that doesn't have it | HSTS was turned on too early. Clear that site's HSTS entry in the browser, or wait for it to expire |
 
 ## Related Documentation
