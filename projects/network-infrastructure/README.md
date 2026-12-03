@@ -57,7 +57,7 @@ The full design, service relationships and redundancy are in [Architecture](./ar
 
 **DNS.** Active Directory DNS is authoritative for internal names. External queries go from clients to AD DNS, then to AdGuard Home, then out over DNS-over-HTTPS. The two AdGuard instances run on separate Proxmox hosts, and resolution was tested with each one down.
 
-**Switching.** The Cisco switch connects the physical infrastructure on a flat VLAN 1 network. VLAN segmentation is planned with OPNsense. Real port assignments are kept privately; the public [port map](./06-port-map.md) uses representative devices.
+**Switching.** The Cisco switch connects the physical infrastructure on a flat VLAN 1 network. VLAN segmentation is planned with OPNsense. Port assignments are in the [port map](./06-port-map.md).
 
 **Wireless.** The ASUS provides Wi-Fi. Trusted devices join the internal network; guest and IoT devices use an isolated guest network with no access to internal resources.
 

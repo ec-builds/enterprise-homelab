@@ -2,7 +2,7 @@
 
 ## Overview
 
-The physical Ethernet connections and current switch-port configuration. Device-to-port assignments here are representative; exact assignments are kept in private documentation.
+The physical Ethernet connections and current switch-port configuration. Device names use the lab placeholders from [Naming Conventions](../../docs/standards/naming-conventions.md).
 
 > [!NOTE]
 > Every active switch port is on **VLAN 1**. VLAN segmentation is planned but not yet implemented.
@@ -12,25 +12,27 @@ The physical Ethernet connections and current switch-port configuration. Device-
 | Port | Connected Device | Status |
 |---|---|---|
 | WAN | ISP ONT | Active |
-| LAN | Cisco Managed Switch | Active |
-| Remaining | Direct-connected devices / available | As deployed |
+| LAN | Cisco switch uplink (`Gi0/1`) | Active |
+| Remaining | Available | Available |
 
-## Cisco Managed Switch
+## Cisco Catalyst 3560CG
 
-Gi1–Gi9 are illustrative assignments for the devices currently connected.
+The WS-C3560CG-8PC-S has eight PoE copper ports (`Gi0/1`–`Gi0/8`) and two dual-purpose uplinks (`Gi0/9` and `Gi0/10`, copper or SFP).
 
-| Port | Example Connected Device | VLAN | Status |
+| Port | Connected Device | VLAN | Status |
 |---|---|---:|---|
-| Gi1 | ASUS RT-AX5400 — Uplink | 1 | Active |
-| Gi2 | Dell Micro — Proxmox Host | 1 | Active |
-| Gi3 | HP Pavilion — `prox-lab-03` | 1 | Active |
-| Gi4 | Synology NAS | 1 | Active |
-| Gi5 | Printer | 1 | Active |
-| Gi6 | Scanner | 1 | Active |
-| Gi7 | Dell Micro — Proxmox Host | 1 | Active |
-| Gi8 | Mac mini | 1 | Active |
-| Gi9 | Wired Infrastructure | 1 | Active |
-| Remaining | Available / Future Expansion | 1 | Available |
+| `Gi0/1` | ASUS RT-AX5400 (uplink) | 1 | Active |
+| `Gi0/2` | `prox-lab-01` | 1 | Active |
+| `Gi0/3` | `prox-lab-02` | 1 | Active |
+| `Gi0/4` | `prox-lab-03` | 1 | Active |
+| `Gi0/5` | `monitor-lab-02` (management) | 1 | Active |
+| `Gi0/6` | `pbs-lab-01` | 1 | Active |
+| `Gi0/7` | `monitor-lab-02` (IDS sensor interface, no IP) | 1 | Active; SPAN destination planned |
+| `Gi0/8` | Synology NAS (`nas-lab`) | 1 | Active |
+| `Gi0/9` | Printer | 1 | Active |
+| `Gi0/10` | — | — | Available |
+
+`monitor-lab-02` has two connections: `Gi0/5` carries its normal traffic (NUT and the secondary Uptime Kuma), and `Gi0/7` is reserved for the IDS sensor. Once SPAN is configured, `Gi0/7` receives a copy of the router uplink's traffic and stops passing normal traffic.
 
 ## Current Physical Layout
 
@@ -43,15 +45,15 @@ ASUS RT-AX5400
     │
     ├── Wireless Clients
     ├── Guest / IoT Wireless
-    └── Cisco Managed Switch
+    └── Cisco Catalyst 3560CG (Gi0/1)
             │
             └── VLAN 1
-                 ├── Proxmox Hosts
-                 ├── Synology NAS
-                 ├── Mac mini
-                 ├── Printer
-                 ├── Scanner
-                 └── Other Wired Infrastructure
+                 ├── Gi0/2–Gi0/4  prox-lab-01, prox-lab-02, prox-lab-03
+                 ├── Gi0/5        monitor-lab-02 (management)
+                 ├── Gi0/6        pbs-lab-01
+                 ├── Gi0/7        monitor-lab-02 (IDS sensor)
+                 ├── Gi0/8        nas-lab
+                 └── Gi0/9        Printer
 ```
 
 VLAN 1 currently provides connectivity only, with no segmentation between device types.
@@ -62,11 +64,12 @@ VLAN 1 currently provides connectivity only, with no segmentation between device
 |---|---|
 | ISP ONT | ISP handoff |
 | ASUS RT-AX5400 | Gateway, routing, firewall, NAT, wireless and WireGuard |
-| Cisco Managed Switch | Layer 2 Ethernet connectivity |
-| Proxmox Hosts | Virtualization infrastructure |
-| Synology NAS | Network storage and backups |
-| Mac mini | Lab infrastructure |
-| Printer / Scanner | Network peripherals |
+| Cisco Catalyst 3560CG | Layer 2 Ethernet connectivity |
+| `prox-lab-01`–`prox-lab-03` | Proxmox VE cluster nodes |
+| `pbs-lab-01` | Proxmox Backup Server |
+| `monitor-lab-02` | NUT UPS server, secondary Uptime Kuma, planned IDS sensor |
+| `nas-lab` | Network storage and backups |
+| Printer | Network peripheral |
 | Wireless Clients | Trusted wireless endpoints |
 | Guest / IoT Devices | Isolated wireless devices |
 
@@ -74,7 +77,7 @@ VLAN 1 currently provides connectivity only, with no segmentation between device
 
 - Core infrastructure is wired, through the Cisco switch.
 - Wi-Fi is mainly for mobile, guest and IoT devices.
-- Public docs use representative port mappings; exact assignments stay private.
+- Switch ports are labeled with the connected device.
 - Port and VLAN assignments will be updated when segmentation is implemented.
 
 ## Planned VLAN Segmentation

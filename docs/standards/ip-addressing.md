@@ -4,7 +4,7 @@
 
 ## Overview
 
-This page lists the example IP addresses used across the public EC-Builds documentation. Every address in the docs comes from this page, so a host has the same address in every guide and no example matches the live network.
+This page lists the example IP addresses used across the public EC-Builds documentation. Every address in the docs comes from this page, so a host has the same address in every guide.
 
 Names, domains and other sanitization rules are in [Naming Conventions](./naming-conventions.md).
 
@@ -68,7 +68,7 @@ Every `10.0.0.x` address used in the docs is listed here. The [placeholder IP ch
 
 ## Rules
 
-- Never publish live addresses, even partially. The gateway and domain controllers use conventional example addresses (`.1`, `.10`, `.11`). Every other placeholder is assigned from the Assigned Addresses table and is unrelated to the host's live address.
+- Never publish live addresses, even partially. The gateway and domain controllers use conventional example addresses (`.1`, `.10`, `.11`). Every other placeholder is assigned from the Assigned Addresses table.
 - One address per host. Add a new host to Assigned Addresses, at the next free address in its role's block, before using it in a doc.
 - The placeholder scheme must not overlap the live network. If the live addressing changes to overlap it, change the placeholder scheme.
 - Replace public, WAN, and VPN endpoint addresses with `<public-ip>`.
