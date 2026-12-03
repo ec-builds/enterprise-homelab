@@ -19,7 +19,7 @@ Segment management, server, trusted, IoT, and guest networks with least-privileg
 
 ## Proposed VLAN IDs
 
-These IDs are proposed and not final until the subnet plan is approved. Addresses use the placeholder scheme from [Naming Conventions](../../docs/standards/naming-conventions.md).
+These IDs are proposed and not final until the subnet plan is approved. Addresses use the placeholder scheme from [Placeholder IP Addressing](../../docs/standards/ip-addressing.md).
 
 | VLAN | Subnet | Zone |
 |---|---|---|

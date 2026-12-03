@@ -4,7 +4,7 @@
 
 How addresses are assigned in the homelab: which systems are static, which use DHCP, and how the plan leaves room for VLAN segmentation.
 
-> **Note:** Real subnets, allocation ranges and VLAN IDs are left out of public documentation. Public docs use the placeholder scheme in [Naming Conventions](../../docs/standards/naming-conventions.md#ip-addressing).
+> **Note:** Real subnets, allocation ranges and VLAN IDs are left out of public documentation. Public docs use the placeholder scheme in [Placeholder IP Addressing](../../docs/standards/ip-addressing.md).
 
 ## Addressing Model
 

@@ -49,6 +49,7 @@ After network configuration or addressing changes, verify:
 ## Related Documentation
 
 - [Naming Conventions](./naming-conventions.md)
+- [Placeholder IP Addressing](./ip-addressing.md)
 - [VM and LXC Deployment Standard](./vm-deployment-standard.md)
 - [Proxmox Networking Reference](../reference/proxmox/proxmox-networking.md)
 - [Network Infrastructure Lab](../../projects/network-infrastructure/)

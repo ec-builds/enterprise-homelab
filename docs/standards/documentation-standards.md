@@ -160,7 +160,7 @@ Links are case-sensitive on GitHub. A link must match the filename's case exactl
 
 ## Sanitization
 
-Sanitize every document, diagram, and screenshot before publishing. See [Naming Conventions](./naming-conventions.md) for the placeholder names, domains, and addressing to use.
+Sanitize every document, diagram, and screenshot before publishing. See [Naming Conventions](./naming-conventions.md) for the placeholder names and domains, and [Placeholder IP Addressing](./ip-addressing.md) for the addresses to use.
 
 ## Publishing to the Site
 

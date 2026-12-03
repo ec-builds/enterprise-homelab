@@ -13,7 +13,7 @@ The deployment uses a double-NAT architecture, retaining the ASUS router as the 
 The implementation is designed to preserve existing infrastructure IP addresses, minimize service disruption and establish a foundation for future VLAN segmentation and intrusion detection and prevention.
 
 > [!NOTE]
-> Addresses in this document use the placeholder scheme from [Naming Conventions](../../docs/standards/naming-conventions.md). Live addresses, endpoints and credentials are not published.
+> Addresses in this document use the placeholder scheme from [Placeholder IP Addressing](../../docs/standards/ip-addressing.md). Live addresses, endpoints and credentials are not published.
 
 > [!IMPORTANT]
 > A 2014 Mac mini failed hardware validation as the firewall platform in November 2026; see [OPNsense on Mac mini — Hardware Validation](./opnsense-mac-mini-validation.md). Deployment waits for dedicated hardware that meets the [Firewall Hardware](#firewall-hardware) requirements.

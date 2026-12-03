@@ -240,7 +240,7 @@ ip addr show vmbr0
 shows something similar to:
 
 ```text
-inet 10.0.0.30/24 scope global vmbr0
+inet 10.0.0.29/24 scope global vmbr0
     valid_lft forever
 
 inet 10.0.0.150/24 scope global secondary dynamic vmbr0
@@ -252,7 +252,7 @@ inet 10.0.0.150/24 scope global secondary dynamic vmbr0
 The interface has both:
 
 ```text
-10.0.0.30 → static address
+10.0.0.29 → static address
 10.0.0.150 → DHCP address
 ```
 
@@ -278,7 +278,7 @@ If DHCP should control the management IP, change:
 
 ```text
 iface vmbr0 inet static
-        address 10.0.0.30/24
+        address 10.0.0.29/24
         gateway 10.0.0.1
 ```
 
@@ -311,7 +311,7 @@ The network interface is correctly using the new address:
 but the Proxmox console still displays an old address:
 
 ```text
-https://10.0.0.30:8006/
+https://10.0.0.29:8006/
 ```
 
 ### Cause
@@ -331,7 +331,7 @@ cat /etc/hosts
 Example old entry:
 
 ```text
-10.0.0.30 prox-lab-01.lab.example.com prox-lab-01
+10.0.0.29 prox-lab-01.lab.example.com prox-lab-01
 ```
 
 Update it to the current management address:

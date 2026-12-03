@@ -2,7 +2,7 @@
 # example: https://github.com/prometheus/prometheus/blob/main/documentation/examples/prometheus.yml
 #
 # Sanitized copy of the live configuration on monitor-lab-01. Names follow the
-# placeholder scheme in docs/standards/naming-conventions.md.
+# placeholder scheme in docs/standards/naming-conventions.md and docs/standards/ip-addressing.md.
 #
 # targets: endpoints Prometheus scrapes; can use container names, IP addresses,
 # or DNS names as long as they are reachable from Prometheus.

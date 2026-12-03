@@ -61,7 +61,7 @@ Infrastructure provisioning and configuration management remain planned. GitHub 
 | **Bicep** | Define Azure-native infrastructure | ⚪ Planned |
 | **Cloud-init** | Perform initial Linux VM configuration | ⚪ Planned |
 | **PowerShell** | Windows and Microsoft 365 administration: [Entra ID user and group management with Microsoft Graph](../../docs/reference/microsoft/graph/microsoft-entra-user-management.md) and [script deployment through Intune](../microsoft-intune/07-powershell-script-deploy.md) | 🟡 In Progress |
-| **Python** | Repository checks in CI ([reference index check](../../scripts/ci/check-reference-index.py)); operational scripts planned | 🟡 In Progress |
+| **Python** | Repository checks in CI ([reference index](../../scripts/ci/check-reference-index.py) and [placeholder IP](../../scripts/ci/check-placeholder-ips.py) checks); operational scripts planned | 🟡 In Progress |
 | **Git** | Version control for automation code and configuration | 🟢 Operational |
 | **GitHub Actions** | Automated repository validation and CI/CD workflows | 🟢 Operational |
 | **Lychee** | Automated Markdown link validation | 🟢 Operational |
@@ -137,6 +137,17 @@ the category table in `docs/reference/README.md` accurate.
 - Fails and lists every mismatch: a wrong count, a category missing from the table, or a table row with no folder.
 - Leaves the fix to a person, so the table's descriptions stay hand-written.
 
+### Placeholder IP Check
+
+The `.github/workflows/placeholder-ips.yml` workflow runs `scripts/ci/check-placeholder-ips.py`, which keeps
+the docs' example addresses consistent with the [Assigned Addresses](../../docs/standards/ip-addressing.md#assigned-addresses)
+table in the placeholder IP addressing standard.
+
+- Runs on pushes and pull requests that change docs, configs or scripts, and by hand from the Actions tab.
+- Fails when a doc uses a `10.0.0.x` address that isn't in the table, so every example address is assigned once.
+- Fails when a host is written next to an address that isn't its own, such as `adguard-lab-01` at another host's address.
+- Leaves the fix to a person: correct the doc, or add the new host to the table at the next free address in its block.
+
 ## Key Tasks
 
 ### Completed
@@ -180,9 +191,11 @@ Repository-wide CI/CD workflows are maintained separately:
 └── workflows/
     ├── internal-links.yml
     ├── external-links.yml
+    ├── placeholder-ips.yml
     └── reference-index.yml
 
 scripts/ci/
+├── check-placeholder-ips.py
 └── check-reference-index.py
 ```
 

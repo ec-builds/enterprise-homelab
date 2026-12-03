@@ -23,5 +23,5 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | Mac | 4 | Bootable Debian USB, Linux install, hostname, auto power-on under Linux |
 | RustDesk, SSH, Ventoy | 3 | Self-hosted remote support, SSH client config, multiboot USB |
 
-Examples use the placeholder names and addresses in the
-[naming conventions](../standards/naming-conventions.md).
+Examples use the placeholder names in the [naming conventions](../standards/naming-conventions.md)
+and the addresses in [placeholder IP addressing](../standards/ip-addressing.md).
