@@ -146,13 +146,15 @@ Syslog sources use TCP when they support it, UDP otherwise. Plain syslog has no 
 | Alloy unavailable | Log forwarding to Loki stops for affected sources | rsyslog file collection |
 | rsyslog unavailable | Central syslog ingestion stops | Direct Alloy collection, metrics, Uptime Kuma |
 | Grafana unavailable | Dashboards and investigation unavailable | Data collection and alerting |
-| Uptime Kuma unavailable | Availability checks and Discord notifications stop | Metrics and logging pipelines |
+| Uptime Kuma unavailable | Availability checks and Discord notifications stop | Metrics and logging pipelines; the secondary Uptime Kuma on `monitor-lab-02` reports the primary as down |
 | Internet unavailable | External targets and remote notifications may fail | Local collection and dashboards |
-| Docker Monitoring Host unavailable | Most centralized monitoring stops | Agents and exporters may keep running locally, but collection and alerting are largely down |
+| Docker Monitoring Host unavailable | Most centralized monitoring stops | The secondary Uptime Kuma on `monitor-lab-02` reports the outage. Agents and exporters may keep running locally, but collection and metrics alerting are down |
 
 ### Shared Monitoring Host
 
-The Docker Monitoring Host is the largest single failure domain. It runs Uptime Kuma, Prometheus, Grafana, Alertmanager, rsyslog, Alloy, Loki and the exporter services. Uptime Kuma doesn't depend on Prometheus, but because they share a host, one host failure takes out both monitoring paths. The planned fix is to move Uptime Kuma to a separate host or device, optionally with an external heartbeat check.
+The Docker Monitoring Host is the largest single failure domain. It runs Uptime Kuma, Prometheus, Grafana, rsyslog, Alloy, Loki and the exporter services. Alertmanager was tested on a separate host and joins them once its production deployment is done. Uptime Kuma doesn't depend on Prometheus, but because they share a host, one host failure takes out both monitoring paths.
+
+A secondary Uptime Kuma on `monitor-lab-02`, a standalone host outside the Proxmox cluster, covers that case. It watches the primary instance, its VM and its Proxmox node, and alerts through its own Discord channel. See [Availability Monitoring](./availability-monitoring.md#secondary-instance).
 
 ## Persistence
 
