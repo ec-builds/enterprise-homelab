@@ -52,14 +52,14 @@ The core compute, storage, identity, networking, and application platforms are o
 - [x] Centralized Logging
 - [x] Alerting and Notifications
 - [x] Initial Backup Integration
-- [ ] Complete Permanent Monitoring Deployment
+- [ ] Deploy Alertmanager to Production
 - [ ] Expand Infrastructure Monitoring Coverage
 - [ ] Standardize Infrastructure Automation
 - [ ] Expand Backup and Recovery Workflows
 - [ ] Automate Repeatable Administrative Tasks
 - [ ] Continue Infrastructure Documentation
 
-Monitoring and observability capabilities have been deployed and validated, with Uptime Kuma providing dedicated availability monitoring and the broader Prometheus, Grafana, Loki, Alloy, and Alertmanager stack being prepared for permanent deployment. Automation, backup, and operational standardization will continue to expand as the environment matures.
+Monitoring and observability are deployed and validated: Uptime Kuma for availability, and Prometheus, Grafana, Loki, and Alloy for metrics and logs. Alertmanager has been tested and its production deployment is pending. Automation, backup, and operational standardization will continue to expand as the environment matures.
 
 ### 4. Optimize & Secure ⚪ Upcoming
 

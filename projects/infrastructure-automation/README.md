@@ -60,7 +60,8 @@ Infrastructure provisioning and configuration management remain planned. GitHub 
 | **Ansible** | Configure Linux systems, users, SSH, packages, and services | ⚪ Planned |
 | **Bicep** | Define Azure-native infrastructure | ⚪ Planned |
 | **Cloud-init** | Perform initial Linux VM configuration | ⚪ Planned |
-| **PowerShell / Python** | Administrative and operational automation | ⚪ Planned |
+| **PowerShell** | Windows and Microsoft 365 administration; first use is [script deployment through Intune](../microsoft-intune/07-powershell-script-deploy.md) | 🟡 In Progress |
+| **Python** | Repository checks in CI ([reference index check](../../scripts/ci/check-reference-index.py)); operational scripts planned | 🟡 In Progress |
 | **Git** | Version control for automation code and configuration | 🟢 Operational |
 | **GitHub Actions** | Automated repository validation and CI/CD workflows | 🟢 Operational |
 | **Lychee** | Automated Markdown link validation | 🟢 Operational |
