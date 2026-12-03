@@ -146,7 +146,7 @@ Syslog sources use TCP when they support it, UDP otherwise. Plain syslog has no 
 | Alloy unavailable | Log forwarding to Loki stops for affected sources | rsyslog file collection |
 | rsyslog unavailable | Central syslog ingestion stops | Direct Alloy collection, metrics, Uptime Kuma |
 | Grafana unavailable | Dashboards and investigation unavailable | Data collection and alerting |
-| Uptime Kuma unavailable | Availability checks and Discord notifications stop | Metrics and logging pipelines; the secondary Uptime Kuma on `monitor-lab-02` reports the primary as down |
+| Uptime Kuma unavailable | Availability checks and Uptime Kuma's Discord notifications stop; NUT, Proxmox and Synology alerts continue | Metrics and logging pipelines; the secondary Uptime Kuma on `monitor-lab-02` reports the primary as down |
 | Internet unavailable | External targets and remote notifications may fail | Local collection and dashboards |
 | Docker Monitoring Host unavailable | Most centralized monitoring stops | The secondary Uptime Kuma on `monitor-lab-02` reports the outage. Agents and exporters may keep running locally, but collection and metrics alerting are down |
 

@@ -51,12 +51,12 @@ The homelab is built on repurposed hardware, managed networking equipment, and d
 | Router / Firewall | ASUS RT-AX5400 | OPNsense Firewall |
 | Switching | Cisco Catalyst 3560CG | VLAN Segmentation |
 | Storage | Synology DS718+ | — |
-| Backup | Nightly and weekly Proxmox backups on each node, Synology Active Backup for Business | Proxmox Backup Server jobs, offsite copies, tested restores |
+| Backup | Nightly and weekly Proxmox backups on each node | Proxmox Backup Server jobs, offsite copies, tested restores |
 | Virtualization | Three-Node Proxmox VE Cluster | Continue expanding virtualized services |
 | Identity | Windows Server Active Directory | Additional identity services and hybrid integration |
 | Containers | Docker Self-Hosted Services Platform, Nginx Proxy Manager reverse proxy with a Let's Encrypt wildcard certificate | Continue expanding containerized services |
 | Monitoring | Prometheus, Grafana, Loki, Grafana Alloy, Uptime Kuma; alerts to Discord from Uptime Kuma, NUT, Proxmox and the Synology | Alertmanager alerting, additional exporters and dashboards |
-| Power | CyberPower UPS, NUT server on a standalone Mac mini, Proxmox and NAS clients | Full outage test |
+| Power | CyberPower UPS, NUT server on a standalone Mac mini, Proxmox and NAS clients | Mid-sequence power-return test, runtime check |
 | Networking | Managed Switching, Redundant Windows DHCP, Active Directory-integrated DNS, AdGuard DNS Filtering, DNS-over-HTTPS, WireGuard | VLAN Segmentation, Inter-VLAN Firewall Policies |
 | Documentation | GitHub + Markdown | Continue expanding standards, references, and runbooks |
 
@@ -81,7 +81,7 @@ A three-node Proxmox VE cluster and Synology NAS on a managed Cisco switch, host
 - **Containers & monitoring** — a Docker host for self-hosted apps and a dedicated monitoring host
 - **Reverse proxy** — Nginx Proxy Manager in front of the lab's web interfaces, internal-only, with a Let's Encrypt wildcard certificate
 - **Backups** — nightly and weekly Proxmox backups on each node, with Proxmox Backup Server being brought online
-- **Storage** — Synology NAS for centralized file storage and Active Backup for Business
+- **Storage** — Synology NAS for centralized file storage
 - **Media services** — Jellyfin on a dedicated Debian VM, where this lab started
 - **Power protection** — a CyberPower UPS with a NUT server on a standalone Mac mini. The Proxmox nodes and the NAS shut down automatically during an outage, and the UPS power-cycles its outlets so everything restarts.
 

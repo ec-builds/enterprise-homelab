@@ -38,7 +38,7 @@ Before configuring SSH:
 Example addressing used throughout this document:
 
 ```text
-Management IP:   10.0.0.2
+Management IP:   10.0.0.5
 Subnet Mask:     255.255.255.0
 Default Gateway: 10.0.0.1
 ```
@@ -150,7 +150,7 @@ interface vlan 1
 Assign the management IP:
 
 ```text
-ip address 10.0.0.2 255.255.255.0
+ip address 10.0.0.5 255.255.255.0
 ```
 
 Enable the SVI:
@@ -198,13 +198,13 @@ Expected output once at least one physical port in the VLAN is active:
 
 ```text
 Interface              IP-Address      OK? Method Status    Protocol
-Vlan1                  10.0.0.2        YES manual up        up
+Vlan1                  10.0.0.5        YES manual up        up
 ```
 
 The SVI may initially display:
 
 ```text
-Vlan1                  10.0.0.2        YES manual up        down
+Vlan1                  10.0.0.5        YES manual up        down
 ```
 
 This can occur when no physical interface assigned to that VLAN currently has an active link.
@@ -384,7 +384,7 @@ This is useful when verifying configuration without leaving global configuration
 From another system on the management network, verify that the switch responds:
 
 ```bash
-ping 10.0.0.2
+ping 10.0.0.5
 ```
 
 An initial ping may occasionally time out while ARP resolution and Layer 2 forwarding state are established.
@@ -397,13 +397,13 @@ Subsequent responses should confirm connectivity.
 Attempt a normal SSH connection first:
 
 ```bash
-ssh <ADMIN_USER>@10.0.0.2
+ssh <ADMIN_USER>@10.0.0.5
 ```
 
 On modern OpenSSH releases, an older Cisco IOS implementation may fail negotiation with an error similar to:
 
 ```text
-Unable to negotiate with 10.0.0.2 port 22:
+Unable to negotiate with 10.0.0.5 port 22:
 no matching key exchange method found.
 ```
 
@@ -429,7 +429,7 @@ for the individual connection:
 ```bash
 ssh \
   -oKexAlgorithms=+diffie-hellman-group14-sha1 \
-  <ADMIN_USER>@10.0.0.2
+  <ADMIN_USER>@10.0.0.5
 ```
 
 Of the legacy methods offered by this IOS release, `diffie-hellman-group14-sha1` is preferred over `diffie-hellman-group1-sha1`.
@@ -445,7 +445,7 @@ Avoid enabling `diffie-hellman-group1-sha1` when a stronger supported option is 
 After enabling the required key-exchange method, a modern OpenSSH client may report:
 
 ```text
-Unable to negotiate with 10.0.0.2 port 22:
+Unable to negotiate with 10.0.0.5 port 22:
 no matching host key type found.
 Their offer: ssh-rsa
 ```
@@ -456,7 +456,7 @@ Allow the legacy SSH-RSA host-key algorithm for the individual connection:
 ssh \
   -oKexAlgorithms=+diffie-hellman-group14-sha1 \
   -oHostKeyAlgorithms=+ssh-rsa \
-  <ADMIN_USER>@10.0.0.2
+  <ADMIN_USER>@10.0.0.5
 ```
 
 This permits the required legacy algorithms only for that SSH invocation.
@@ -467,7 +467,7 @@ This permits the required legacy algorithms only for that SSH invocation.
 The first successful connection should display a host-key fingerprint:
 
 ```text
-The authenticity of host '10.0.0.2' can't be established.
+The authenticity of host '10.0.0.5' can't be established.
 RSA key fingerprint is SHA256:<FINGERPRINT>
 ```
 
@@ -484,7 +484,7 @@ The client stores the host key in its `known_hosts` database.
 The administrator password should then be requested:
 
 ```text
-(<ADMIN_USER>@10.0.0.2) Password:
+(<ADMIN_USER>@10.0.0.5) Password:
 ```
 
 A successful privilege-15 login should present:
@@ -643,7 +643,7 @@ enable secret <ENABLE_SECRET>
 username <ADMIN_USER> privilege 15 secret <ADMIN_PASSWORD>
 
 interface vlan 1
- ip address 10.0.0.2 255.255.255.0
+ ip address 10.0.0.5 255.255.255.0
  no shutdown
 exit
 
@@ -678,7 +678,7 @@ show startup-config
 Try the standard connection first:
 
 ```bash
-ssh <ADMIN_USER>@10.0.0.2
+ssh <ADMIN_USER>@10.0.0.5
 ```
 
 If required by the legacy IOS SSH implementation:
@@ -687,7 +687,7 @@ If required by the legacy IOS SSH implementation:
 ssh \
   -oKexAlgorithms=+diffie-hellman-group14-sha1 \
   -oHostKeyAlgorithms=+ssh-rsa \
-  <ADMIN_USER>@10.0.0.2
+  <ADMIN_USER>@10.0.0.5
 ```
 
 

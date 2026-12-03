@@ -23,7 +23,7 @@ Add a host entry:
 
 ```text
 Host switch-lab-01
-    HostName 10.0.0.2
+    HostName 10.0.0.5
     User admin
     KexAlgorithms +diffie-hellman-group14-sha1
     HostKeyAlgorithms +ssh-rsa
@@ -51,7 +51,7 @@ Instead of entering the full connection command:
 ssh \
   -oKexAlgorithms=+diffie-hellman-group14-sha1 \
   -oHostKeyAlgorithms=+ssh-rsa \
-  admin@10.0.0.2
+  admin@10.0.0.5
 ```
 
 connect using:
@@ -75,7 +75,7 @@ Host server-lab-01
     User admin
 
 Host switch-lab-01
-    HostName 10.0.0.2
+    HostName 10.0.0.5
     User admin
     KexAlgorithms +diffie-hellman-group14-sha1
     HostKeyAlgorithms +ssh-rsa
