@@ -48,3 +48,6 @@ node_modules/
 *.ova
 # Claude working output
 Claude outputs/
+
+# Private working notes and plans (not published)
+/workspace/
