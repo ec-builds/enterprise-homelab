@@ -1,6 +1,6 @@
 # 🏢 Active Directory Lab
 
-**Status: 🟢 Operational**
+**Status: 🟡 In Progress**
 
 <img src="./diagrams/AD-banner.png" alt="Active Directory Banner" width="1000">
 
