@@ -61,7 +61,7 @@ NPM is now the usual way in, so every service still answers on its own `IP:port`
 | HTTPS in Chrome | Padlock, no warning to click past. The public domain's HSTS no longer blocks internal names ✅ |
 | HTTP redirects to HTTPS | **Force SSL** redirects `http://` to `https://` ✅ |
 | All proxy hosts reachable | 20 of 20 **Online** in NPM ✅ |
-| Live features through the proxy | Grafana dashboards load with live panels ✅ |
+| Live features through the proxy | Grafana dashboards load with live panels, and the console works through the proxy on all three Proxmox nodes and the backup server ✅ |
 | Home Assistant behind the proxy | Works once NPM's host is a trusted proxy ✅ |
 | `svc` names over WireGuard | ⏳ Pending |
 | Uptime Kuma check through NPM, with certificate expiry alerts | ⏳ Pending |
