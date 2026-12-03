@@ -150,7 +150,7 @@ Technologies used in the lab, organized by infrastructure layer.
 | [`docs/homelab-decisions.md`](docs/homelab-decisions.md) | Architecture decisions and reasoning |
 | [`docs/homelab-direction.md`](docs/homelab-direction.md) | Strategic direction, priorities, and long-term goals |
 | [`docs/reference/`](docs/reference/) | Quick reference guides and cheat sheets |
-| [`docs/standards/`](docs/standards/) | Baseline configurations, naming conventions, and documentation standards |
+| [`docs/standards/`](docs/standards/) | Baseline configurations, naming and IP addressing conventions, and documentation standards |
 | [`docs/tool-catalog.md`](docs/tool-catalog.md) | Quick reference of technologies used throughout the homelab |
 
 ## EC-Builds
