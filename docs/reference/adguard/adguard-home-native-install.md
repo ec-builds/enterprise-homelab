@@ -7,7 +7,7 @@ How to install AdGuard Home natively on a dedicated Debian VM, configure it as a
 > [!NOTE]
 > The official [AdGuard Home documentation](https://github.com/AdguardTeam/AdGuardHome/wiki) is the authoritative source for installation and upgrades.
 
-Examples use `adguard-lab-01` at `10.0.0.20` and `adguard-lab-02` at `10.0.0.21`, with the DCs at `10.0.0.10` and `10.0.0.11`.
+Examples use `adguard-lab-01` at `10.0.0.53` and `adguard-lab-02` at `10.0.0.54`, with the DCs at `10.0.0.10` and `10.0.0.11`.
 
 ## Prerequisites
 
@@ -47,15 +47,15 @@ It should be `active (running)`, running `/opt/AdGuardHome/AdGuardHome -s run`.
 
 ## First-Run Setup
 
-Open `http://10.0.0.20:3000` and work through the setup wizard:
+Open `http://10.0.0.53:3000` and work through the setup wizard:
 
 | Step | Setting |
 |---|---|
-| Admin web interface | Listen on the VM's IP (`10.0.0.20`), port `80` |
-| DNS server | Listen on the VM's IP (`10.0.0.20`), port `53` |
+| Admin web interface | Listen on the VM's IP (`10.0.0.53`), port `80` |
+| DNS server | Listen on the VM's IP (`10.0.0.53`), port `53` |
 | Admin account | Create the admin user. Store the password outside the repository |
 
-Binding to the VM's own IP instead of all interfaces keeps AdGuard off any other interface. After the wizard, the web interface is at `http://10.0.0.20`.
+Binding to the VM's own IP instead of all interfaces keeps AdGuard off any other interface. After the wizard, the web interface is at `http://10.0.0.53`.
 
 ## Configure
 
@@ -108,7 +108,7 @@ Run it on both VMs. If the hashes match, the settings match.
 On each domain controller, in an elevated PowerShell:
 
 ```powershell
-Set-DnsServerForwarder -IPAddress 10.0.0.20, 10.0.0.21
+Set-DnsServerForwarder -IPAddress 10.0.0.53, 10.0.0.54
 Get-DnsServerForwarder
 ```
 
@@ -128,12 +128,12 @@ Add one `-NetworkId` zone per subnet, including VPN and guest networks.
 From any machine on the LAN:
 
 ```bash
-dig @10.0.0.20 example.com +short      # returns an address
-dig @10.0.0.20 doubleclick.net +short  # returns 0.0.0.0 (blocked)
+dig @10.0.0.53 example.com +short      # returns an address
+dig @10.0.0.53 doubleclick.net +short  # returns 0.0.0.0 (blocked)
 dig @10.0.0.10 example.com +short      # through a DC, returns an address
 ```
 
-Repeat against `10.0.0.21`. Then take each instance offline in turn and confirm `dig @10.0.0.10 example.com` still answers.
+Repeat against `10.0.0.54`. Then take each instance offline in turn and confirm `dig @10.0.0.10 example.com` still answers.
 
 ## Operate
 

@@ -4,7 +4,7 @@
 
 How to upgrade AdGuard Home on `adguard-lab-01` and `adguard-lab-02`. Upgrade one instance at a time so the other keeps answering DNS. Installation is covered in [AdGuard Home Native Installation](./adguard-home-native-install.md).
 
-Examples use `adguard-lab-01` at `10.0.0.20`.
+Examples use `adguard-lab-01` at `10.0.0.53`.
 
 ## 1. Check the Version and Back Up
 
@@ -35,7 +35,7 @@ Don't upgrade with the install script's `-r` option. It uninstalls before reinst
 ```bash
 /opt/AdGuardHome/AdGuardHome --version
 systemctl status AdGuardHome
-dig @10.0.0.20 example.com +short
+dig @10.0.0.53 example.com +short
 ```
 
 Expect the new version, `active (running)`, and an address from `dig`. Open the web interface and check that the blocklists and DNS settings are unchanged.

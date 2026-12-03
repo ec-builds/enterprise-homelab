@@ -73,7 +73,7 @@ Example management network:
 Network:    10.0.0.0/24
 Gateway:    10.0.0.1
 Node:       10.0.0.20
-DNS:        10.0.0.53
+DNS:        10.0.0.10
 ```
 
 `10.0.0.0/24` is a documentation placeholder and does not represent the production or lab addressing scheme.

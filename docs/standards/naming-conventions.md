@@ -96,13 +96,20 @@ Documentation uses a fixed placeholder scheme in `10.0.0.0/8`:
 | `10.0.100.0/24` | WireGuard VPN tunnel (not a VLAN) |
 | `.1` | Default gateway |
 | `.10`, `.11` | Domain controllers (`dc-lab-01`, `dc-lab-02`) |
+| `.20`–`.22` | Proxmox nodes (`prox-lab-01` to `prox-lab-03`) |
+| `.30`–`.39` | LXC containers (template example `.30`, `urbackup-lab-01` `.31`, `wireguard-lab-01` `.32`) |
+| `.53`, `.54` | AdGuard Home (`adguard-lab-01`, `adguard-lab-02`) |
+| `.60` | `docker-lab-01` |
+| `.70`, `.71` | `monitor-lab-01`, `monitor-lab-02` |
+| `.80` | `media-lab-01` |
 | `.100`–`.199` | DHCP range |
 
 Other statically addressed infrastructure uses addresses outside the DHCP range.
 
 Rules:
 
-- Never publish live addresses, even partially.
+- Never publish live addresses, even partially. The gateway and domain controllers use conventional example addresses (`.1`, `.10`, `.11`). Every other placeholder is assigned from the table above and is unrelated to the host's live address.
+- One placeholder address per host. Check this table before picking an address for a new example.
 - The placeholder scheme must not overlap the live network. If the live addressing changes to overlap it, change the placeholder scheme.
 - Replace public, WAN, and VPN endpoint addresses with `<public-ip>`.
 
