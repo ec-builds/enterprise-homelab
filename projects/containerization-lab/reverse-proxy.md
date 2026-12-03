@@ -4,7 +4,7 @@
 
 Nginx Proxy Manager (NPM) on `docker-lab-01` gives every web interface in the lab one HTTPS name under `svc.example.com`, with a trusted Let's Encrypt certificate and no port numbers. Instead of `http://10.0.0.70:3000`, Grafana is `https://grafana.svc.example.com`.
 
-Install and configuration steps are in [Nginx Proxy Manager Installation](../../docs/reference/docker/nginx-proxy-manager-install.md). The naming and certificate decisions are in the [Reverse Proxy Deployment Plan](./TODO-reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
+Install and configuration steps are in [Nginx Proxy Manager Installation](../../docs/reference/docker/nginx-proxy-manager-install.md). The naming and certificate decisions are in the [Reverse Proxy Deployment Plan](./reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
 
 ## Architecture
 

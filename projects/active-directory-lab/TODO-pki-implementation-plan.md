@@ -6,7 +6,7 @@
 
 ## Overview
 
-Use AD CS certificates for Windows and identity: LDAPS, RDP, domain computer and user certificates, 802.1X Wi-Fi and Intune, where auto-enrollment keeps renewal automatic. Web services published through Nginx Proxy Manager use a Let's Encrypt wildcard instead; see the [Reverse Proxy Deployment Plan](../containerization-lab/TODO-reverse-proxy-deployment-plan.md).
+Use AD CS certificates for Windows and identity: LDAPS, RDP, domain computer and user certificates, 802.1X Wi-Fi and Intune, where auto-enrollment keeps renewal automatic. Web services published through Nginx Proxy Manager use a Let's Encrypt wildcard instead; see the [Reverse Proxy Deployment Plan](../containerization-lab/reverse-proxy-deployment-plan.md).
 
 ## Planned Work
 

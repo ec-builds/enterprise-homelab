@@ -16,7 +16,7 @@ Three pieces work together:
 | Cloudflare | Hosts the public DNS zone, where NPM proves it owns the domain to get the certificate |
 | NPM | Holds the certificate and forwards each name to its service |
 
-Why the lab uses a separate `svc` namespace, a wildcard certificate and Let's Encrypt instead of self-signed or AD CS certificates is in the [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/TODO-reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
+Why the lab uses a separate `svc` namespace, a wildcard certificate and Let's Encrypt instead of self-signed or AD CS certificates is in the [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/reverse-proxy-deployment-plan.md#certificate-and-naming-decision).
 
 Examples use these placeholders:
 
@@ -235,7 +235,7 @@ Settings for the lab's services:
 | Portainer | `10.0.0.60:9443` | `https` | On | Portainer only answers on HTTPS |
 | Proxmox VE | `10.0.0.20:8006` | `https` | On | The console needs websockets |
 | Homepage | `homepage:3000` if on the `proxy` network, else `10.0.0.60:3000` | `http` | Off | Add `homepage.svc.example.com` to `HOMEPAGE_ALLOWED_HOSTS`, with no port, then run `docker compose up -d` |
-| Home Assistant | `10.0.0.43:80` | `http` | On | Trust NPM first, or Home Assistant answers **400 Bad Request**. On current versions, go to **Settings → System → Network**, then the **HTTP server** section: under **Reverse proxy**, turn on **Trust X-Forwarded-For** and add NPM's host as `10.0.0.60/32` |
+| Home Assistant | `10.0.0.90:80` | `http` | On | Trust NPM first, or Home Assistant answers **400 Bad Request**. On current versions, go to **Settings → System → Network**, then the **HTTP server** section: under **Reverse proxy**, turn on **Trust X-Forwarded-For** and add NPM's host as `10.0.0.60/32` |
 
 Services on other hosts are reached by `IP:port`, so the traffic between NPM and them is plain HTTP on the LAN for the `http` ones. The browser-to-NPM part is always encrypted.
 
@@ -313,7 +313,7 @@ Both contain secrets. Never commit them, and protect backups like credentials.
 
 ## Related Documentation
 
-- [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/TODO-reverse-proxy-deployment-plan.md)
+- [Reverse Proxy Deployment Plan](../../../projects/containerization-lab/reverse-proxy-deployment-plan.md)
 - [Reverse Proxy Container](../../../projects/containerization-lab/reverse-proxy.md)
 - [Homepage Installation](./homepage-install.md)
 - [Docker Installation](./docker-installation.md)
