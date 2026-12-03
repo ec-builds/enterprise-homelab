@@ -13,6 +13,8 @@ Each project is built, tested against failure where it matters, and documented: 
 - **Redundant Active Directory, DNS, and DHCP.** Two domain controllers on separate Proxmox hosts, with DHCP failover and redundant DNS forwarding, validated by taking each server offline in turn. ➡️ [Active Directory Lab](projects/active-directory-lab/)
 - **Proxmox cluster operations.** A three-node cluster maintained with node-by-node upgrades, VM migration, workload evacuation, and a documented hardware node replacement. ➡️ [Virtualization Lab](projects/virtualization-lab/)
 - **Monitoring and observability.** Prometheus, Grafana, Loki, and Uptime Kuma covering Proxmox hosts, Linux VMs, network devices, and service availability. ➡️ [Infrastructure Monitoring](projects/infrastructure-monitoring/)
+- **Internal HTTPS with trusted certificates.** Nginx Proxy Manager gives every web interface in the lab an HTTPS name under one service namespace, using a Let's Encrypt wildcard certificate renewed through the Cloudflare DNS challenge, with nothing exposed to the internet. ➡️ [Reverse Proxy](projects/containerization-lab/reverse-proxy.md)
+- **Tested power protection.** A UPS and NUT server shut down the Proxmox nodes and the NAS in order during an outage and restart them when power returns, validated with a full shutdown-and-restart test. ➡️ [Backup & Disaster Recovery](projects/backup-disaster-recovery/)
 - **Microsoft Intune and Entra ID.** Device enrollment, compliance policies with noncompliance testing and remediation, application deployment, and Windows Update management. ➡️ [Microsoft Intune Lab](projects/microsoft-intune/)
 - **Documented like production.** Standards for naming, sanitization, and documentation, plus architecture decision records and lessons-learned logs. ➡️ [Standards](docs/standards/)
 
@@ -49,9 +51,10 @@ The homelab is built on repurposed hardware, managed networking equipment, and d
 | Router / Firewall | ASUS RT-AX5400 | OPNsense Firewall |
 | Switching | Cisco Catalyst 3560CG | VLAN Segmentation |
 | Storage | Synology DS718+ | — |
+| Backup | Nightly and weekly Proxmox backups on each node, Synology Active Backup for Business | Proxmox Backup Server jobs, offsite copies, tested restores |
 | Virtualization | Three-Node Proxmox VE Cluster | Continue expanding virtualized services |
 | Identity | Windows Server Active Directory | Additional identity services and hybrid integration |
-| Containers | Docker Self-Hosted Services Platform | Continue expanding containerized services |
+| Containers | Docker Self-Hosted Services Platform, Nginx Proxy Manager reverse proxy with a Let's Encrypt wildcard certificate | Continue expanding containerized services |
 | Monitoring | Prometheus, Grafana, Loki, Grafana Alloy, Uptime Kuma; alerts to Discord from Uptime Kuma, NUT, Proxmox and the Synology | Alertmanager alerting, additional exporters and dashboards |
 | Power | CyberPower UPS, NUT server on a standalone Mac mini, Proxmox and NAS clients | Full outage test |
 | Networking | Managed Switching, Redundant Windows DHCP, Active Directory-integrated DNS, AdGuard DNS Filtering, DNS-over-HTTPS, WireGuard | VLAN Segmentation, Inter-VLAN Firewall Policies |
@@ -61,7 +64,7 @@ The homelab is built on repurposed hardware, managed networking equipment, and d
 
 ![Homelab Architecture](diagrams/homelab-architecture-simple.png)
 
-A three-node Proxmox VE cluster and Synology NAS on a managed Cisco switch, hosting Active Directory, network services, Docker workloads, and a full monitoring stack, all on a UPS that shuts the lab down cleanly during an outage and brings it back afterwards. Next up: an OPNsense firewall, VLAN segmentation, a reverse proxy, IDS/IPS, and proper backups with tested restores. There's still a lot to do.
+A three-node Proxmox VE cluster and Synology NAS on a managed Cisco switch, hosting Active Directory, network services, Docker workloads behind a reverse proxy, and a full monitoring stack, all on a UPS that shuts the lab down cleanly during an outage and brings it back afterwards. Next up: an OPNsense firewall, VLAN segmentation, IDS/IPS, and off-node and offsite backups with tested restores. There's still a lot to do.
 
 ### Core network services
 
@@ -76,6 +79,8 @@ A three-node Proxmox VE cluster and Synology NAS on a managed Cisco switch, host
 ### Hosted services
 
 - **Containers & monitoring** — a Docker host for self-hosted apps and a dedicated monitoring host
+- **Reverse proxy** — Nginx Proxy Manager in front of the lab's web interfaces, internal-only, with a Let's Encrypt wildcard certificate
+- **Backups** — nightly and weekly Proxmox backups on each node, with Proxmox Backup Server being brought online
 - **Storage** — Synology NAS for centralized file storage and Active Backup for Business
 - **Media services** — Jellyfin on a dedicated Debian VM, where this lab started
 - **Power protection** — a CyberPower UPS with a NUT server on a standalone Mac mini. The Proxmox nodes and the NAS shut down automatically during an outage, and the UPS power-cycles its outlets so everything restarts.
@@ -95,7 +100,7 @@ A three-node Proxmox VE cluster and Synology NAS on a managed Cisco switch, host
 
 | Project | Focus Area | Status |
 |----------|------------|:------:|
-| [Active Directory Lab](projects/active-directory-lab/) | Windows Server, AD DS, DNS, DHCP (Group Policy planned) | 🟢 |
+| [Active Directory Lab](projects/active-directory-lab/) | Windows Server, AD DS, DNS, DHCP (Group Policy planned) | 🟡 |
 | [Backup & Disaster Recovery](projects/backup-disaster-recovery/) | Backup strategy, restore testing, DR runbooks | 🟡 |
 | [Containerization-Lab](projects/containerization-lab/) | Containerized self-hosted applications, Docker | 🟢 |
 | [Infrastructure Automation](projects/infrastructure-automation/) | Terraform, Ansible, IaC, configuration management | 🟡 |
