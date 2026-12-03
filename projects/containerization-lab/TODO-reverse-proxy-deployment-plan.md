@@ -1,7 +1,7 @@
 # Reverse Proxy Deployment Plan
 
-**Status: ⚪ Planned**  
-**Type:** Implementation plan / placeholder  
+**Status: 🟡 In Progress**  
+**Type:** Implementation plan  
 **Lab:** Containerization / Docker Self-Hosted Services
 
 ## Overview
@@ -10,14 +10,14 @@ Use Nginx Proxy Manager (NPM) to publish HTTP-only web applications through a ce
 
 ## Planned Work
 
-1. Review existing NPM Docker deployment and record baseline rather than redeploying unnecessarily.
-2. Inventory web applications and give each a name under `svc.example.com`, a service namespace kept separate from the AD domain.
-3. Issue a Let's Encrypt wildcard certificate for `*.svc.example.com` in NPM, using the Cloudflare DNS challenge, so it renews automatically and nothing has to be reachable from the internet.
-4. Place NPM and local backends on scoped Docker networks; avoid publishing unnecessary HTTP ports.
-5. Configure proxy hosts, redirects, access restrictions, and logging.
-6. For remote backends, document residual plaintext risk or add backend TLS where feasible.
-7. Keep direct `IP:port` access as the fallback when NPM is down. Uptime Kuma keeps testing services directly, plus one check for NPM itself.
-8. Once the `svc` names are verified, update Homepage links and remove the old per-service CNAMEs in the AD domain.
+1. ✅ Deploy NPM with Docker Compose on `docker-lab-01`.
+2. ✅ Inventory web applications and give each a name under `svc.example.com`, a service namespace kept separate from the AD domain. 20 proxy hosts.
+3. ✅ Issue a Let's Encrypt wildcard certificate for `*.svc.example.com` in NPM, using the Cloudflare DNS challenge, so it renews automatically and nothing has to be reachable from the internet.
+4. 🟡 Place NPM and local backends on scoped Docker networks; avoid publishing unnecessary HTTP ports. NPM has its own `proxy` network; backends are reached by `IP:port` and keep their published ports for the direct-access fallback.
+5. 🟡 Configure proxy hosts, redirects, access restrictions, and logging. Proxy hosts and HTTPS redirects are done; access lists and log collection aren't yet.
+6. ✅ For remote backends, document residual plaintext risk or add backend TLS where feasible. Services that only answer on HTTPS use `https` backends; the rest are plain HTTP on the LAN, recorded in [Reverse Proxy Container](./reverse-proxy.md#security).
+7. 🟡 Keep direct `IP:port` access as the fallback when NPM is down. The Homepage **Direct access** group is in place; the Uptime Kuma check through NPM isn't added yet.
+8. 🟡 Once the `svc` names are verified, update Homepage links and remove the old per-service CNAMEs in the AD domain. Homepage is updated; the old CNAMEs are still there.
 
 ## Dependencies / Decisions
 
@@ -36,14 +36,12 @@ Services are named under `svc.example.com`, a namespace separate from the AD dom
 
 ## Validation / Completion Criteria
 
-- [ ] HTTPS works with a valid padlock in Chrome and Safari, with no click-through
+- [x] HTTPS works with a valid padlock in Chrome, with no click-through (Safari not yet checked)
 - [ ] Certificate renewal confirmed to run automatically
-- [ ] Backend ports are not unintentionally exposed or directly reachable from untrusted networks
-- [ ] Direct `IP:port` fallback documented and tested
+- [x] Backend ports are not unintentionally exposed or directly reachable from untrusted networks: they're published on the LAN on purpose, for the direct-access fallback, and nothing is forwarded from the internet
+- [ ] Direct `IP:port` fallback documented and tested: documented in Homepage; not yet tested with NPM stopped
 - [ ] Proxy requests and errors are observable
 
 ## Implementation Notes
 
-> Placeholder: record final architecture, configuration references, test results, screenshots, and lessons learned when implementation begins. Do not mark complete before validation.
-
-**Existing baseline:** NPM already appears in the repository under `configs/docker/nginx-proxy-manager/` and [`reverse-proxy.md`](./reverse-proxy.md). This plan covers security integration and refinement, not an assumed greenfield deployment.
+Deployed December 2026. The architecture, proxied services, test results and findings are in [Reverse Proxy Container](./reverse-proxy.md), and the steps in [Nginx Proxy Manager Installation](../../docs/reference/docker/nginx-proxy-manager-install.md). The Compose file is in [`configs/docker/nginx-proxy-manager/`](../../configs/docker/nginx-proxy-manager/).

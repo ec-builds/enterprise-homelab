@@ -57,7 +57,7 @@ Putting each VM on its own node keeps the workloads separate and lets each one b
 | Alertmanager | Prometheus alert management |
 | Grafana Alloy | Telemetry and log collection |
 | Jellyfin | Media streaming |
-| Nginx Proxy Manager | Reverse proxy and HTTPS (planned) |
+| Nginx Proxy Manager | Reverse proxy and HTTPS |
 | Bitwarden Lite | Self-hosted password manager (planned) |
 
 ## Container Management
@@ -74,11 +74,11 @@ Details are in [Portainer CE Deployment](./portainer.md).
 docker-lab-01
       ├── Portainer CE
       ├── Homepage
-      ├── Nginx Proxy Manager  (planned)
+      ├── Nginx Proxy Manager
       └── Bitwarden Lite       (planned)
 ```
 
-Nginx Proxy Manager is planned for hostname-based routing and HTTPS for internal web services. The first deployment will stay internal, with no port forwarding from the internet.
+Nginx Proxy Manager gives every web interface in the lab an HTTPS name under `svc.example.com`, with a Let's Encrypt wildcard certificate. It's internal only, with no port forwarding from the internet. Details are in [Reverse Proxy Container](./reverse-proxy.md).
 
 ## Monitoring and Observability
 
@@ -105,7 +105,7 @@ Servers / Containers ─► Grafana Alloy ─► Loki ─► Grafana
 Services / Endpoints ─► Uptime Kuma
 ```
 
-It monitors infrastructure systems, virtualization hosts, Docker hosts, containers, network services and application endpoints. Keeping the stack on its own VM separates it from application and media workloads. A second Uptime Kuma instance outside `monitor-lab-01` may be added later, so availability monitoring survives the loss of that VM or its Proxmox host.
+It monitors infrastructure systems, virtualization hosts, Docker hosts, containers, network services and application endpoints. Keeping the stack on its own VM separates it from application and media workloads. A second Uptime Kuma instance on `monitor-lab-02`, a standalone host outside the cluster, watches the primary, so availability monitoring survives the loss of that VM or its Proxmox host.
 
 The full monitoring design is in the [Infrastructure Monitoring](../infrastructure-monitoring/README.md) project.
 
@@ -128,7 +128,7 @@ media-lab-01 ──► Docker Compose ──► Jellyfin ──► nas-lab (medi
 Each service is deployed with Docker Compose, with its configuration and data under `/opt/docker/<service>` on its host:
 
 ```text
-docker-lab-01:  /opt/docker/{portainer, homepage, nginx-proxy-manager (planned), bitwarden-lite (planned)}
+docker-lab-01:  /opt/docker/{portainer, homepage, nginx-proxy-manager, bitwarden-lite (planned)}
 monitor-lab-01: /opt/docker/{uptime-kuma, prometheus, grafana, loki, alertmanager, grafana-alloy}
 media-lab-01:   /opt/docker/jellyfin
 ```
@@ -150,10 +150,10 @@ Bind mounts or Docker-managed volumes are chosen per service based on persistenc
 | Alertmanager | 🟡 In Progress |
 | Jellyfin Docker deployment | 🟢 Operational |
 | NAS media integration | 🟢 Operational |
-| Nginx Proxy Manager | ⚪ Planned |
+| Nginx Proxy Manager | 🟢 Operational |
 | Bitwarden Lite | ⚪ Planned |
 | Expanded exporter coverage | 🟡 In Progress |
-| Secondary availability monitoring | ⚪ Planned |
+| Secondary availability monitoring | 🟢 Operational |
 
 ## Design Decisions
 
@@ -166,11 +166,9 @@ Bind mounts or Docker-managed volumes are chosen per service based on persistenc
 
 ## Future Enhancements
 
-- Deploy Nginx Proxy Manager, with internal DNS names, proxy hosts and validated internal HTTPS
 - Expand Prometheus metrics, log collection and network-device monitoring
 - Complete additional alerting workflows
 - Expand automated backups
 - Add UPS-backed graceful shutdown
-- Evaluate a second Uptime Kuma deployment for monitoring redundancy
 - Add more self-hosted services
 - Keep standardizing and automating configuration

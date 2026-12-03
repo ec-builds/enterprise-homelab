@@ -49,15 +49,15 @@ Homepage
 
 No application integrations, API connections, or monitoring widgets are currently configured. Monitoring and observability are handled separately by the dedicated monitoring stack.
 
-## Internal DNS
+## Access
 
-An internal CNAME record was created in the lab DNS environment to provide a friendly address:
+Homepage is published through [Nginx Proxy Manager](./reverse-proxy.md) with HTTPS:
 
 ```text
-homepage.lab.example.com
+https://homepage.svc.example.com
 ```
 
-This allows the dashboard to be accessed by name rather than IP address and follows the naming approach used for internally hosted services.
+Its tiles also use the `svc` names. A **Direct access** bookmark group at the bottom of the page keeps `IP:port` links to the systems needed if the proxy or DNS goes down, and Homepage itself still answers directly on `IP:3000` for the same reason.
 
 ## Design Approach
 
@@ -74,12 +74,12 @@ The current and potential controls are:
 | Control | Status |
 |---|:---:|
 | Internal-only access | Current |
-| Internal DNS | Current |
+| Internal DNS name through the reverse proxy | Current |
 | No credentials or secrets stored in bookmarks | Current |
 | No Docker socket or Docker API access | Current |
 | Management VLAN restriction | Planned |
 | Firewall-based administrator restriction | Planned |
-| HTTPS | Planned |
+| HTTPS | Current |
 | Authenticated access layer | Future / Optional |
 
 Homepage does not require access to the Docker API for its current role. Docker socket access and the previously considered socket proxy are therefore omitted from the deployment. This follows the principle of least privilege by avoiding an unnecessary connection between the dashboard and the Docker daemon.

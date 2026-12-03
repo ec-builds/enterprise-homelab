@@ -26,7 +26,7 @@ The full layout, deployment model and design decisions are in [Architecture](./a
 |---|---|---|---|
 | `docker-lab-01` | Management | Portainer CE | 🟢 Deployed |
 | `docker-lab-01` | Dashboard | Homepage | 🟢 Deployed |
-| `docker-lab-01` | Reverse Proxy | Nginx Proxy Manager | ⚪ Planned |
+| `docker-lab-01` | Reverse Proxy | Nginx Proxy Manager | 🟢 Deployed |
 | `docker-lab-01` | Password Management | Bitwarden Lite | ⚪ Planned |
 
 ### Monitoring and Observability
@@ -65,7 +65,7 @@ Example Compose files, including Portainer Server and Agent, are under [`configs
 - [x] Deploy Portainer CE
 - [x] Deploy Portainer Agent across remote Docker hosts
 - [x] Deploy Homepage
-- [ ] Deploy Nginx Proxy Manager
+- [x] Deploy Nginx Proxy Manager
 - [ ] Deploy Bitwarden Lite
 
 ### Monitoring and Observability
@@ -95,10 +95,10 @@ Example Compose files, including Portainer Server and Agent, are under [`configs
 
 ### Networking
 
-- [ ] Deploy Nginx Proxy Manager
-- [ ] Configure internal DNS for service hostnames
-- [ ] Configure reverse proxy hosts
-- [ ] Configure and validate HTTPS/TLS
+- [x] Deploy Nginx Proxy Manager
+- [x] Configure internal DNS for service hostnames
+- [x] Configure reverse proxy hosts
+- [x] Configure and validate HTTPS/TLS
 - [ ] Create required custom Docker networks
 - [ ] Document service exposure strategy
 
@@ -114,7 +114,7 @@ Example Compose files, including Portainer Server and Agent, are under [`configs
 - Secrets are never committed; `.env` files are excluded by `.gitignore`, and public examples contain no credentials.
 - Portainer, its Agents and the Docker socket are treated as privileged; they're reachable only from trusted networks or the VPN, never the internet.
 - Persistent data is kept outside container filesystems.
-- The reverse proxy will start internal-only, with no port forwarding from the internet.
+- The reverse proxy is internal-only, with no port forwarding from the internet. See [Reverse Proxy Container](./reverse-proxy.md).
 
 ## Reference Documentation
 
