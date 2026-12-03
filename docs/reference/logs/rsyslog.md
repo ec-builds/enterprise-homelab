@@ -8,7 +8,7 @@ The current deployment runs rsyslog as a Docker container on the monitoring serv
 
 The host uses `logrotate` to rotate and retain the raw logs. See the separate `logrotate` reference for configuration, retention, rotation testing, and troubleshooting.
 
-Future integration will use Grafana Alloy to forward collected logs to Loki for searching, visualization, and alerting in Grafana.
+Grafana Alloy reads the collected logs and forwards them to Loki for searching and visualization in Grafana. See [Loki and Alloy Installation](./loki-alloy-install.md).
 
 
 ## Quick Reference
@@ -441,11 +441,11 @@ This produces files similar to:
 Explicit rules are easier to read for a small number of infrastructure devices, while dynamic files scale better when many devices are sending syslog.
 
 
-## Planned Alloy / Loki Integration
+## Alloy / Loki Integration
 
 Local rsyslog files provide a simple raw-log archive.
 
-The planned centralized logging path is:
+The centralized logging path is:
 
     Network Devices
           │
@@ -468,25 +468,18 @@ The planned centralized logging path is:
           ▼
        Grafana
 
-Alloy will collect active rsyslog output and forward it to Loki.
+Alloy collects active rsyslog output and forwards it to Loki.
 
 The local files remain available as a raw-log archive, while Loki provides centralized storage and querying.
 
-Potential Loki labels include:
+Alloy labels every line from these files `job="rsyslog"`, and the per-source file name identifies the device:
 
-    job=syslog
-    host=router
-    device_type=router
-
-Additional devices could use labels such as:
-
-    job=syslog host=core-switch device_type=switch
-    job=syslog host=firewall device_type=firewall
+    {job="rsyslog"}
 
 This allows logs from multiple infrastructure devices to be queried through one centralized logging platform.
 
 > [!note]
-> Alloy and Loki deployment and configuration should be maintained in their respective reference documents.
+> Alloy and Loki deployment and configuration are in [Loki and Alloy Installation](./loki-alloy-install.md).
 
 
 ## Operational Commands
