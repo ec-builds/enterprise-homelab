@@ -18,6 +18,7 @@ function plain(s) {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, '')
+    .replace(/[<>]/g, '') // drop any leftover angle brackets, so no tag can survive the line above
     .replace(/(\*\*|__|\*|`)/g, '')
     .replace(EMOJI, '')
     .replace(/\s+/g, ' ')
