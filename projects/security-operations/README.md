@@ -27,13 +27,13 @@ The *detect and respond* side of homelab security: network intrusion detection, 
 | Plan | Scope | Blocked by |
 |---|---|---|
 | [Wazuh SIEM Deployment](./TODO-wazuh-siem-deployment-plan.md) | Wazuh on a dedicated VM: Windows, AD, Sysmon and Linux log collection, authentication detections | Proxmox capacity for the VM; not blocked by OPNsense |
-| [IDS/IPS Deployment](./TODO-ids-ips-deployment-plan.md) | Suricata on OPNsense: detection first, inline prevention after tuning | [OPNsense](../network-security/TODO-opnsense-deployment-plan.md), [VLANs](../network-security/TODO-vlan-implementation-plan.md) |
+| [IDS/IPS Deployment](./TODO-ids-ips-deployment-plan.md) | Suricata IDS on a passive sensor fed by a switch SPAN port now; inline prevention on OPNsense after tuning | Detection: not blocked (SPAN and sensor interface in place). Prevention: [OPNsense](../network-security/TODO-opnsense-deployment-plan.md), [VLANs](../network-security/TODO-vlan-implementation-plan.md) |
 
 ## Technologies
 
 | Technology | Planned Role |
 |---|---|
-| **Suricata** | Network IDS/IPS on OPNsense; alerts shipped to the monitoring stack |
+| **Suricata** | Network IDS on a passive sensor now, IPS on OPNsense later; alerts shipped to the monitoring stack |
 | **Wazuh** | SIEM/XDR, log analysis, alerting, and dashboards |
 | **Sysmon / Windows Event Logs** | Windows endpoint and Active Directory telemetry |
 | **auditd / syslog** | Linux security and system telemetry |
