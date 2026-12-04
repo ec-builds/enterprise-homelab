@@ -27,7 +27,7 @@ The *detect and respond* side of homelab security: network intrusion detection, 
 | Plan | Scope | Blocked by |
 |---|---|---|
 | [Wazuh SIEM Deployment](./TODO-wazuh-siem-deployment-plan.md) | Wazuh on a dedicated VM: Windows, AD, Sysmon and Linux log collection, authentication detections | Proxmox capacity for the VM; not blocked by OPNsense |
-| [IDS/IPS Deployment](./TODO-ids-ips-deployment-plan.md) | Suricata IDS on a passive sensor fed by a switch SPAN port now; inline prevention on OPNsense after tuning | Detection: sensor running in test, rules being tuned. Prevention: [OPNsense](../network-security/TODO-opnsense-deployment-plan.md), [VLANs](../network-security/TODO-vlan-implementation-plan.md) |
+| [IDS/IPS Deployment](./ids-ips-deployment-plan.md) | Suricata IDS on a passive sensor fed by a switch SPAN port now; inline prevention on OPNsense after tuning | Detection: sensor running in test, rules being tuned. Prevention: [OPNsense](../network-security/TODO-opnsense-deployment-plan.md), [VLANs](../network-security/TODO-vlan-implementation-plan.md) |
 
 ## Technologies
 
@@ -86,7 +86,7 @@ Endpoints / Servers / Identity        Network (Suricata)
 security-operations/
 ├── README.md                          # Project overview
 ├── TODO-wazuh-siem-deployment-plan.md # Wazuh SIEM plan
-├── TODO-ids-ips-deployment-plan.md    # Suricata IDS → IPS plan
+├── ids-ips-deployment-plan.md    # Suricata IDS → IPS plan
 └── diagrams/                          # Project images
 ```
 

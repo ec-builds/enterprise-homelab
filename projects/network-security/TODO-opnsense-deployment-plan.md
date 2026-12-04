@@ -579,7 +579,7 @@ Deployment is phased so each stage is measured before the next begins:
 2. **Light IDS.** Suricata runs in detection-only mode on a limited scope, such as a single interface and a reduced rule set, while memory use and throughput are compared against the baseline.
 3. **IPS, only if resources allow.** Inline prevention is enabled only if light IDS runs with sufficient memory headroom and without a meaningful drop in throughput. Inline mode also depends on netmap support for the network drivers, which must be verified on the chosen hardware.
 
-The [IDS/IPS Deployment](../security-operations/TODO-ids-ips-deployment-plan.md) plan tracks the Suricata work.
+The [IDS/IPS Deployment](../security-operations/ids-ips-deployment-plan.md) plan tracks the Suricata work.
 
 ## Success Criteria
 
@@ -600,7 +600,7 @@ The project will be considered successfully implemented when:
 - [Network Security Architecture](./architecture.md)
 - [WireGuard VPN Migration](./TODO-wireguard-vpn-deployment-plan.md)
 - [VLAN Implementation](./TODO-vlan-implementation-plan.md)
-- [IDS/IPS Deployment](../security-operations/TODO-ids-ips-deployment-plan.md)
+- [IDS/IPS Deployment](../security-operations/ids-ips-deployment-plan.md)
 - [Naming Conventions](../../docs/standards/naming-conventions.md)
 
 ## Follow-up Plans to Create

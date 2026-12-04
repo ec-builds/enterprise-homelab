@@ -51,7 +51,7 @@ Wazuh is the foundation for the project's other detection work. Active Directory
 - Sysmon configuration baseline
 - Relationship to the existing Loki/Grafana log pipeline (which logs stay in Loki and which move to Wazuh)
 - Network placement after segmentation; agents must reach the Wazuh server once VLANs and firewall policies are in place
-- Later integration with Suricata alerts from the [IDS/IPS Deployment](./TODO-ids-ips-deployment-plan.md)
+- Later integration with Suricata alerts from the [IDS/IPS Deployment](./ids-ips-deployment-plan.md)
 
 ## Validation / Completion Criteria
 
@@ -81,6 +81,6 @@ Do not mark the deployment complete until log collection and detections have bee
 ## Related Documentation
 
 - [Security Operations README](./README.md)
-- [IDS/IPS Deployment](./TODO-ids-ips-deployment-plan.md)
+- [IDS/IPS Deployment](./ids-ips-deployment-plan.md)
 - [Active Directory Lab](../active-directory-lab/README.md)
 - [Infrastructure Monitoring](../infrastructure-monitoring/README.md)

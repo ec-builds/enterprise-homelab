@@ -232,4 +232,4 @@ monitor session 1 destination interface Gi0/7
 - [Port Map](../../../projects/network-infrastructure/06-port-map.md)
 - [Cisco Switch SSH Configuration](./cisco-switch-ssh-config.md)
 - [Cisco IOS Remote Syslog Forwarding](./cisco-syslog-forwarding.md)
-- [IDS/IPS Deployment Plan](../../../projects/security-operations/TODO-ids-ips-deployment-plan.md)
+- [IDS/IPS Deployment Plan](../../../projects/security-operations/ids-ips-deployment-plan.md)

@@ -66,7 +66,7 @@ The `TODO-` prefix marks plans to revisit before implementation.
 > [!NOTE]
 > Windows Server remains the DHCP authority, including failover; OPNsense will relay DHCP for routed VLANs. The VPN work is a migration of the existing service, not a new deployment.
 
-IDS/IPS deployment and alert analysis are tracked in the [Security Operations Lab](../security-operations/TODO-ids-ips-deployment-plan.md). Network Security owns the OPNsense and segmentation dependencies; Security Operations owns detection.
+IDS/IPS deployment and alert analysis are tracked in the [Security Operations Lab](../security-operations/ids-ips-deployment-plan.md). Network Security owns the OPNsense and segmentation dependencies; Security Operations owns detection.
 
 ## Related Projects
 

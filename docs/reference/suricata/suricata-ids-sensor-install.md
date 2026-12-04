@@ -3,7 +3,7 @@
 Reference guide for running Suricata in Docker as a passive intrusion detection sensor, fed by a switch SPAN port.
 
 > [!NOTE]
-> This is a test deployment of IDS on a shared host. Production IDS and IPS are planned on the OPNsense firewall once its hardware is purchased; see the [IDS/IPS Deployment Plan](../../../projects/security-operations/TODO-ids-ips-deployment-plan.md).
+> This is a test deployment of IDS on a shared host. Production IDS and IPS are planned on the OPNsense firewall once its hardware is purchased; see the [IDS/IPS Deployment Plan](../../../projects/security-operations/ids-ips-deployment-plan.md).
 
 > [!WARNING]
 > **Draft.** Capture, rules and alerting are validated on the test sensor. The rule update timer, log rotation and reboot recovery aren't yet.
@@ -393,7 +393,7 @@ To remove it entirely, also delete `/opt/docker/suricata`, the two `suricata-upd
 
 ## Related Documentation
 
-- [IDS/IPS Deployment Plan](../../../projects/security-operations/TODO-ids-ips-deployment-plan.md)
+- [IDS/IPS Deployment Plan](../../../projects/security-operations/ids-ips-deployment-plan.md)
 - [Cisco IOS SPAN Port Mirroring](../cisco/cisco-span-port-mirroring.md)
 - [Loki and Alloy Installation](../logs/loki-alloy-install.md)
 - [NUT Server Installation](../nut/nut-server-installation.md)
