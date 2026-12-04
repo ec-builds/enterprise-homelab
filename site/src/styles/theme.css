@@ -135,7 +135,12 @@ h1#_top {
   border-radius: 8px;
 }
 
-/* Click-to-enlarge images (public/site.js wraps them in .ec-zoomable on screens 700px and wider) */
+/* Click-to-enlarge images (public/site.js wraps them in .ec-zoomable on screens 700px and wider)
+   To enable it on phones as well (see the note in public/site.js):
+   - .ec-lightbox and .ec-lightbox__img: add dvh heights after the vh ones, e.g. max-height: 94dvh and
+     calc(94dvh - 3rem), so iPhone Safari's toolbar doesn't cut off the image or caption (vh stays as the fallback).
+   - .ec-lightbox__close: top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right));
+     so the close button clears the notch. */
 .sl-markdown-content .ec-zoomable {
   display: inline-block;
   max-width: 100%;

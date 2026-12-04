@@ -83,6 +83,16 @@
   // Click-to-enlarge for screenshots and diagrams in the docs, on screens 700px and wider only (on phones,
   // pinch-zoom already works). Native <dialog>: Esc closes, focus returns to the image for keyboard users.
   // Skipped: images inside links (they already go somewhere) and banners.
+  //
+  // To enable it on phones too (about 15 lines; desktop behaviour stays the same):
+  //   1. In apply(), wrap every image: drop the `wide.matches` check and the `else if` unwrap branch.
+  //   2. Remove the `if (!wide.matches && box.open) box.close();` line, `const wide = matchMedia(...)`
+  //      and `wide.addEventListener('change', apply)`.
+  //   3. In src/styles/theme.css, follow the matching note above the lightbox styles (iPhone toolbar and notch).
+  //   4. Update this comment and the one in theme.css.
+  // Wide screenshots barely grow on an upright phone (the enlarged view can't be wider than the screen); the
+  // gain is a clean full-screen view, landscape rotation, and pinch-zoom inside it. Panning a full-size image
+  // with a finger would be a bigger change.
   const prose = document.querySelector('.sl-markdown-content');
   const imgs = prose
     ? Array.from(prose.querySelectorAll('img')).filter((img) => !img.closest('a') && !/banner/i.test(img.getAttribute('src') || ''))
