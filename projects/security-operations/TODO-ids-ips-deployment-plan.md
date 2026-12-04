@@ -1,6 +1,6 @@
 # Intrusion Detection & Prevention System (IDS/IPS) Deployment Plan
 
-**Status: ⚪ Planned**  
+**Status: 🟡 In Progress** (IDS sensor running in test; IPS pending firewall hardware)  
 **Type:** Implementation plan  
 **Lab:** Security Operations
 
@@ -83,10 +83,10 @@ Kernel drops are the main capacity measure: they should stay well under 1% of `c
 1. ✅ Choose the deployment architecture: a dedicated passive sensor on `monitor-lab-02` now, with IPS on OPNsense later.
 2. ✅ Configure a SPAN session copying the router uplink to the sensor port, and set up the sensor interface (up, promiscuous, no IP, persistent across reboots).
 3. ✅ Record the pre-Suricata resource baseline.
-4. Install Suricata in IDS mode on the sensor interface, with a reduced rule set, a systemd memory cap and lower CPU priority.
+4. ✅ Install Suricata in IDS mode on the sensor interface, in Docker with a memory cap, lower CPU priority and a reduced rule set. See [Suricata IDS Sensor in Docker](../../docs/reference/suricata/suricata-ids-sensor-install.md).
 5. Forward `eve.json` alerts through Alloy to Loki, and build a Grafana view of alerts.
-6. Validate detection with a safe test alert, then record the few-days and weeks-later baselines.
-7. Tune rules to reduce false positives, and document investigation procedures and actionable alerts.
+6. Validate detection with a safe test alert (✅ done), then record the few-days and weeks-later baselines.
+7. Tune rules to reduce false positives, and document investigation procedures and actionable alerts (started; see [Detection Tuning](#detection-tuning)).
 
 ### Step 2 — Intrusion Prevention (IPS)
 
@@ -111,9 +111,9 @@ Kernel drops are the main capacity measure: they should stay well under 1% of `c
 ### IDS
 
 - [x] The sensor interface receives mirrored traffic from the router uplink.
-- [ ] Suricata monitors the sensor interface in detection-only mode.
-- [ ] A controlled test generates an alert.
-- [ ] Alerts include source, destination, timestamp, and rule context.
+- [x] Suricata monitors the sensor interface in detection-only mode.
+- [x] A controlled test generates an alert.
+- [x] Alerts include source, destination, timestamp, and rule context.
 - [ ] Security events are accessible through the monitoring stack.
 - [ ] Kernel drops stay under 1% of captured packets.
 - [ ] Sensor memory, CPU and drops are recorded against the pre-Suricata baseline at a few days and after several weeks.
@@ -127,6 +127,25 @@ Kernel drops are the main capacity measure: they should stay well under 1% of `c
 - [ ] Legitimate network traffic remains operational.
 - [ ] Blocking events are logged and available for investigation.
 - [ ] Rule exceptions and rollback procedures are documented.
+
+## Detection Tuning
+
+Each new alert is looked at once, then either explained and tuned out as narrowly as possible, or investigated. Rules are disabled only when they have no value on this network; otherwise they are suppressed for the specific host involved, so the rule still covers everything else. Alerts that are explained but rare are left on and reviewed by count after a few days.
+
+Disabled rules go in `disable.conf`, and per-host suppressions in `threshold.config`, both in the sensor's Suricata configuration folder.
+
+### First Day (2026-12-03)
+
+| Alert | Cause | Action |
+|---|---|---|
+| `SURICATA Ethertype unknown` | LLDP frames from the router on the mirrored port; Suricata doesn't decode LLDP | Rule disabled |
+| `SURICATA STREAM Packet with invalid timestamp` | Home Assistant polling a device over TLS every 30 seconds | Suppressed for that device only |
+| `ET INFO Observed Google DNS over HTTPS Domain` | AdGuard's encrypted upstream DNS | Suppressed for the two AdGuard hosts; any other source still alerts |
+| `ET INFO Observed Cloudflare DNS over HTTPS Domain` | Home Assistant's DNS fallback sending lookups to Cloudflare over TLS, bypassing AdGuard | Fixed at the source: fallback turned off with `ha dns options --fallback=false`. Not suppressed, so a new bypass still alerts |
+| `ET INFO Packed Executable Download` | Microsoft Defender definition updates to the domain controllers over HTTP | Left on; review by count |
+| `ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net)` | Microsoft AutoUpdate for Office on a Mac | Left on; review by count |
+
+The Home Assistant finding is the first one the sensor caught: a device skipping the network's DNS filtering, visible only in its traffic.
 
 ## Rollback / Recovery
 
