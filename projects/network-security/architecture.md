@@ -73,7 +73,7 @@ Remote Device ──WireGuard──► Internet ──► ASUS RT-AX5400 ──�
 | Trusted Wireless | Authorized user endpoints | Internal network access |
 | Guest / IoT | Guest and IoT wireless devices | Router-based wireless isolation |
 
-Administrative services should be reachable only from trusted networks or over the VPN. SSH key-based access is in place where configured; broader hardening is in progress.
+Administrative services should be reachable only from trusted networks or over the VPN. SSH key-based access is in place where configured; broader hardening is in progress. The managed switch's management access is hardened: console login, SSH-only access, scrypt password hashes and login-attack protection (see [Cisco Switch Deployment](../network-infrastructure/02-cisco-switch-deployment.md#management-hardening)).
 
 ## Current Limitations
 

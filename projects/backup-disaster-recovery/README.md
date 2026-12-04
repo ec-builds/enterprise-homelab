@@ -29,7 +29,8 @@ testing come next. Nothing counts as done until a real restore or a real test pr
 | NAS data | Hyper Backup | Backup server (location on the drive still open) | Planned |
 | Offsite | Hyper Backup (encrypted) → Cloud Sync upload | Microsoft OneDrive | Planned |
 | Service configs | Git (sanitized) | GitHub | Ongoing |
-| Network devices | Exported running configs | Synology NAS | Planned |
+| Switch config (on-device) | IOS archive, a copy on every save, last 10 kept | Switch flash (`flash:backup/`) | Running |
+| Switch config (off-device) | Nightly SSH pull of the running config ([script](../../scripts/network/), not yet deployed) | Backup host, then the NAS | Planned |
 
 Only the critical VMs go to OneDrive: domain controllers, Docker host, monitoring host, and AdGuard. Media can be rebuilt, so it stays local. No point filling up OneDrive with it.
 

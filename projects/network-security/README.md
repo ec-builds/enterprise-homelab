@@ -23,6 +23,7 @@ The boundaries, trust model, known limitations and target design are in [Network
 | Upstream DNS Encryption | DNS-over-HTTPS | 🟢 |
 | Guest / IoT Isolation | Isolated wireless network | 🟢 |
 | Managed Switching | Cisco Catalyst managed switch | 🟢 |
+| Switch Management Hardening | Console login, SSH-only access, scrypt password hashes, login-attack protection | 🟢 |
 | SSH Hardening | Key-based access where implemented | 🟡 |
 | Wired Segmentation | Flat VLAN 1 network | 🟡 |
 | Dedicated Firewall | Mac mini failed validation; dedicated hardware pending | ⚪ |

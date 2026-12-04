@@ -14,7 +14,7 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | UrBackup | 2 | Server in an LXC container, Windows clients, file and image restores |
 | AdGuard | 2 | Native install on Debian, configuration, troubleshooting, upgrades |
 | Docker | 9 | Install, concepts, container deployment, monitoring services, Portainer Server and Agent, Homepage, Nginx Proxy Manager |
-| Cisco | 4 | Console access, factory reset, SSH, syslog |
+| Cisco | 6 | Console access, factory reset, SSH, syslog, SPAN port mirroring, command reference |
 | Monitoring | 6 | Prometheus, Grafana, node_exporter, SNMP exporter, Uptime Kuma |
 | Logs | 4 | rsyslog, log forwarding, logrotate, Loki and Alloy |
 | Jellyfin | 1 | Docker install with Intel Quick Sync hardware transcoding |

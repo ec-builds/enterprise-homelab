@@ -82,6 +82,31 @@ The management configuration uses:
 
 Telnet is not enabled.
 
+### Management Hardening
+
+Management access was hardened in December 2026:
+
+| Control | Setting |
+|---|---|
+| Console access | `login local`: the console port asks for a local username and password, like SSH |
+| Login banner | Authorized-use warning shown before the password prompt |
+| Brute-force protection | Logins blocked for 120 seconds after 5 failures within 60 seconds; successful and failed logins are logged |
+| Password hashing | Enable secret and local user on scrypt (type 9), replacing MD5 (type 5); `service password-encryption` on |
+| Idle sessions | 10-minute `exec-timeout` on the console and VTY lines |
+| SSH | Version 2 only, Diffie-Hellman minimum raised to 2048 bits |
+| Web interface | HTTP and HTTPS servers off |
+
+Changes were made with `reload in 10` scheduled, so a lockout would have reverted to the saved configuration, and each was confirmed from a second SSH session before saving.
+
+### Operations
+
+- **Port descriptions:** every port is labeled with the connected device, so `show interfaces description` and SNMP (`ifAlias`) identify devices without checking the cabling. Assignments are in the [port map](./06-port-map.md).
+- **Configuration archive:** each save writes a timestamped copy to its own flash directory, `flash:backup/`, keeping the last 10. Copies stay out of the top level of flash, away from the startup configuration and IOS image.
+- **Port mirroring:** a SPAN session copies the router uplink to the IDS sensor port. See [Cisco IOS SPAN Port Mirroring](../../docs/reference/cisco/cisco-span-port-mirroring.md).
+- **Time:** NTP against two public servers, with millisecond timestamps in local time for syslog.
+
+Commands are in the [Cisco IOS Command Reference](../../docs/reference/cisco/cisco-ios-command-reference.md).
+
 Because the switch runs a legacy IOS release, modern OpenSSH clients may require host-specific compatibility options for the older SSH algorithms supported by the platform.
 
 Detailed configuration and compatibility procedures are documented separately in the Cisco SSH reference documentation.
@@ -101,6 +126,16 @@ The deployment was validated by confirming:
 - ✅ Remote administrator authentication successful
 - ✅ Telnet excluded from VTY access
 - ✅ Running configuration saved to startup configuration
+
+Management hardening was validated by confirming:
+
+- ✅ `reload in 10` scheduled and `reload cancel` aborted it before any change
+- ✅ Banner shown in full on a new SSH login
+- ✅ New SSH login and `enable` succeeded from a second session before saving
+- ✅ `show running-config | count secret 9` returned 2 and `count secret 5` returned 0
+- ✅ `show login` reported login-attack protection active
+- ✅ `show ip ssh` reported version 2.0 and a 2048-bit Diffie-Hellman minimum
+- ✅ Configuration archive created a copy in `flash:backup/` on save
 
 
 ## Current VLAN Strategy
@@ -179,6 +214,10 @@ Dedicated Management VLAN
 
 ## Status
 
-**Current:** Baseline switch deployment complete.
+**Current:** Baseline deployment and management hardening complete.
 
-**Next Steps:** Introduce VLAN segmentation after the firewall and supporting network infrastructure are ready.
+**Next Steps:**
+
+- Back up the configuration off the switch nightly (script in [`scripts/network/`](../../scripts/network/), not yet deployed)
+- Upgrade IOS from 15.2(2)E, released in 2014, to a current 15.2 release
+- Introduce VLAN segmentation after the firewall and supporting network infrastructure are ready
