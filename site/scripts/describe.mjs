@@ -13,12 +13,22 @@ const LIST = /^([-*+]|\d+[.)])\s/;
 export const cleanName = (s) =>
   s.replace(EMOJI, '').replace(/^\s*\d+\s*[·.\-–—:)]\s*/u, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s{2,}/g, ' ').trim();
 
+// Remove HTML tags, repeating until none are left, so a tag split around another
+// (such as <scr<b>ipt>) can't reassemble after one pass.
+function stripTags(s) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]+>/g, '');
+  } while (s !== prev);
+  return s;
+}
+
 function plain(s) {
-  return s
+  return stripTags(s
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    .replace(/[<>]/g, '') // drop any leftover angle brackets, so no tag can survive the line above
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'))
+    .replace(/[<>]/g, '') // and drop any stray angle brackets
     .replace(/(\*\*|__|\*|`)/g, '')
     .replace(EMOJI, '')
     .replace(/\s+/g, ' ')
