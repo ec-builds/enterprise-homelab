@@ -99,7 +99,7 @@
     <rect width="6" height="64" rx="3" fill="#ea580c"/>
     <g transform="translate(18,21)" fill="none" stroke="#ea580c" stroke-width="2"><rect width="34" height="18" rx="5"/><circle cx="27" cy="9" r="2" fill="#ea580c"/></g>
     <text x="64" y="29" class="t">Monitoring Host 2</text>
-    <text x="64" y="48" class="s">Mac mini · NUT server</text>
+    <text x="64" y="48" class="s">Mac mini · NUT · IDS</text>
   </g>
   <g transform="translate(1010,240)">
     <rect width="150" height="64" rx="12" class="card"/>
@@ -141,7 +141,7 @@
     <rect width="316" height="56" rx="10" class="card"/><rect width="5" height="56" rx="2.5" fill="#0d9488"/>
     <g transform="translate(16,11)" fill="#0d9488"><rect x="0" y="11" width="9" height="8" rx="1.5"/><rect x="11" y="11" width="9" height="8" rx="1.5"/><rect x="22" y="11" width="9" height="8" rx="1.5"/><rect x="11" y="1" width="9" height="8" rx="1.5"/><path d="M0 22 H31 C30 29 24 33 15.5 33 C7 33 1 29 0 22 Z" opacity="0.35"/></g>
     <text x="58" y="24" class="t">Docker Host</text>
-    <text x="58" y="43" class="s">Homepage · Portainer</text>
+    <text x="58" y="43" class="s">Homepage · Portainer · NPM</text>
   </g>
   <g transform="translate(82,584)">
     <rect width="316" height="56" rx="10" class="card"/><rect width="5" height="56" rx="2.5" fill="#7c3aed"/>
