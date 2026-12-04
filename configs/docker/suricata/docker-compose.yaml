@@ -1,0 +1,63 @@
+# DRAFT: deployed for testing. Remove this line once the guide's checklist is complete.
+#
+# source: https://hub.docker.com/r/jasonish/suricata
+# guide:  docs/reference/suricata/suricata-ids-sensor-install.md
+#
+# Passive IDS sensor. Reads mirrored traffic from the switch SPAN port on the
+# host's sensor interface, which is up, promiscuous and has no IP address.
+# Test deployment ahead of IDS/IPS on the OPNsense firewall.
+#
+# Host networking and NET_ADMIN / NET_RAW are required to capture on a
+# physical interface. SYS_NICE lets Suricata set its threads' priority.
+#
+# Resource limits keep the host's NUT UPS server and secondary Uptime Kuma
+# ahead of Suricata:
+#   mem_limit / memswap_limit  hard memory cap, no swap
+#   cpus                       at most two cores
+#   cpu_shares                 half the default CPU weight
+#   oom_score_adj              if the host runs out of memory, the kernel
+#                              stops this container first
+#
+# ./etc   Suricata configuration (filled with defaults on first start)
+# ./lib   rules downloaded by suricata-update
+# ./logs  eve.json, fast.log, stats.log, suricata.log
+# These are bind mounts beside this file, like the lab's other services, so
+# backing up the host captures the configuration, rules and logs.
+#
+# PUID / PGID make the files in the bind mounts owned by the host user that
+# manages the service (find the IDs with `id -u` and `id -g`), so they can be
+# read and edited without sudo.
+#
+# Pin the image to an exact patch release (for example an 8.0.x tag), not
+# 8.0 or latest, which move to new releases on their own.
+# Image documentation: https://github.com/jasonish/docker-suricata
+
+services:
+  suricata:
+    image: jasonish/suricata:8.0.8
+    container_name: suricata
+    restart: unless-stopped
+    network_mode: host
+
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+
+    command: --af-packet=<sensor-if>
+
+    environment:
+      TZ: "America/Los_Angeles"
+      PUID: "1000"
+      PGID: "1000"
+
+    volumes:
+      - ./etc:/etc/suricata
+      - ./lib:/var/lib/suricata
+      - ./logs:/var/log/suricata
+
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    cpus: 2
+    cpu_shares: 512
+    oom_score_adj: 500

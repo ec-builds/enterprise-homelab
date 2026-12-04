@@ -20,6 +20,7 @@ how-to steps, so each project doc can stay focused on what was built and why.
 | Jellyfin | 1 | Docker install with Intel Quick Sync hardware transcoding |
 | NUT | 3 | UPS server, clients, and the outage shutdown sequence and tests |
 | Ansible | 1 | Planned NUT client deployment to the Proxmox nodes |
+| Suricata | 1 | IDS sensor in Docker on a SPAN port (test deployment, draft) |
 | Mac | 4 | Bootable Debian USB, Linux install, hostname, auto power-on under Linux |
 | RustDesk, SSH, Ventoy | 3 | Self-hosted remote support, SSH client config, multiboot USB |
 
