@@ -31,6 +31,7 @@ testing come next. Nothing counts as done until a real restore or a real test pr
 | Service configs | Git (sanitized) | GitHub | Ongoing |
 | Switch config (on-device) | IOS archive, a copy on every save, last 10 kept | Switch flash (`flash:backup/`) | Running |
 | Switch config (off-device) | Nightly SSH pull of the running config ([script](../../scripts/network/), not yet deployed) | Backup host, then the NAS | Planned |
+| NAS config (DSM) | Synology configuration backup to the Synology account, plus a manual export | Synology account; manual copy kept off the NAS | Running |
 
 Only the critical VMs go to OneDrive: domain controllers, Docker host, monitoring host, and AdGuard. Media can be rebuilt, so it stays local. No point filling up OneDrive with it.
 

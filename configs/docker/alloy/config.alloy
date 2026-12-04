@@ -1,7 +1,7 @@
 // Sources:
-// https://grafana.com/docs/alloy/latest/set-up/install/docker/
-// https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.file/
 // https://grafana.com/docs/alloy/latest/reference/components/local/local.file_match/
+// https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.file/
+// https://grafana.com/docs/alloy/latest/reference/components/loki/loki.relabel/
 // https://grafana.com/docs/alloy/latest/reference/components/loki/loki.write/
 
 logging {
@@ -20,7 +20,33 @@ local.file_match "rsyslog" {
 
 loki.source.file "rsyslog" {
   targets    = local.file_match.rsyslog.targets
+  forward_to = [loki.relabel.rsyslog.receiver]
+}
+
+loki.relabel "rsyslog" {
+  forward_to = [loki.process.rsyslog.receiver]
+
+  rule {
+    action        = "replace"
+    source_labels = ["filename"]
+    regex         = ".*/([^/]+)\\.log"
+    replacement   = "$1"
+    target_label  = "source"
+  }
+}
+
+loki.process "rsyslog" {
   forward_to = [loki.write.local.receiver]
+
+  stage.regex {
+    expression = "severity=(?P<severity>[^ ]+) facility=(?P<facility>[^ ]+)"
+  }
+
+  stage.labels {
+    values = {
+      severity = "",
+    }
+  }
 }
 
 loki.write "local" {
