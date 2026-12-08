@@ -1,38 +1,33 @@
 # Scripts
 
-Scripts used to build, check and run the lab. Each one has a header with setup and usage instructions.
+Scripts used to build, check and run the lab. Each script has a header with what it does, setup and usage.
 
-## Index
+## Folders
 
-| Script | What it does | Runs on | Status |
-|---|---|---|---|
-| [debian-initial-validation.sh](./debian/debian-initial-validation.sh) | Validates a fresh Debian install before roles, services or applications are added | Debian hosts and VMs | 🟢 Operational |
-| [debian-baseline-check.sh](./debian/debian-baseline-check.sh) | Checks the standard Debian baseline, with optional VM template readiness checks | Debian hosts and VMs | 🟢 Operational |
-| [debian-hardware-inventory.sh](./debian/debian-hardware-inventory.sh) | Reports system, CPU, memory slots, disks and filesystems, as text or as Markdown for a Proxmox node's Notes | Debian and Proxmox VE hosts | 🟢 Operational |
-| [switch-config-backup.sh](./network/switch-config-backup.sh) (with `.service` and `.timer`) | Backs up the Cisco switch's running configuration over SSH on a schedule | Backup host | ⚪ Untested, not yet deployed |
-| [check-reference-index.py](./ci/check-reference-index.py) | Keeps the reference library index in step with the guides | GitHub Actions | 🟢 Operational |
-| [check-placeholder-ips.py](./ci/check-placeholder-ips.py) | Fails the build if a public doc uses an address outside the placeholder scheme | GitHub Actions | 🟢 Operational |
+| Folder | What's in it |
+|---|---|
+| [`debian/`](./debian/) | Scripts for Debian hosts and VMs, including Proxmox VE hosts (Proxmox is built on Debian): install validation, baseline checks and hardware inventory |
+| [`cisco-ios/`](./cisco-ios/) | Scripts for Cisco IOS devices. They run on a Linux host and connect to the device over SSH, with systemd units where they run on a schedule |
+| [`ci/`](./ci/) | Repository checks run by GitHub Actions on every push, not admin scripts |
 
-## Layout
+Folders added when the first script needs one:
 
-Scripts are grouped by the platform they need, and each name starts with that platform, so a script copied to a host still says what it's for.
+| Folder | For |
+|---|---|
+| `proxmox/` | Scripts that need Proxmox itself (`qm`, `pct`, `pvesh`) rather than plain Debian |
+| `windows/` | PowerShell for Windows and Microsoft 365 |
 
-| Folder | Prefix | For |
-|---|---|---|
-| `debian/` | `debian-` | Anything that works on plain Debian, including Proxmox VE hosts (Proxmox is built on Debian) |
-| `proxmox/` | `proxmox-` | Scripts that need Proxmox itself (`qm`, `pct`, `pvesh`); none yet |
-| `windows/` | `windows-` | PowerShell for Windows and Microsoft 365; none yet |
-| `network/` | | Network device scripts, kept with their systemd units |
-| `ci/` | `check-` | Repository checks run by GitHub Actions, not admin scripts |
+## Naming
 
-Names follow `<platform>-<what-it-does>.<ext>`, for example `debian-hardware-inventory.sh`. The prefix names the most specific platform a script needs.
+Names follow `<platform>-<what-it-does>.<ext>`, with the platform matching the folder, for example `debian/debian-hardware-inventory.sh` or `cisco-ios/cisco-ios-config-backup.sh`. The prefix keeps a script's purpose clear after it's copied to a host, away from its folder. The `ci/` checks use a `check-` prefix instead.
+
+A script goes in the folder for the most specific platform it needs. A script that runs on any Debian system, Proxmox hosts included, goes in `debian/`; one that calls Proxmox commands goes in `proxmox/`.
 
 ## Adding a Script
 
 1. Put it in the folder for the platform it needs, with the matching prefix.
 2. Give it a header like the existing scripts: what it does, status, setup, usage.
-3. Add a row to the index above.
-4. Link to it from the project or reference doc where it's used.
+3. Link to it from the project or reference doc where it's used.
 
 ## Sanitization
 
