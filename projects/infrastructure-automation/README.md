@@ -74,6 +74,7 @@ Automation already running elsewhere in the lab:
 |---|---|---|
 | [EC-Builds site pipeline](../../site/README.md) | A push to the repo syncs the docs into the site, then Cloudflare builds and deploys it | 🟢 Operational |
 | [Debian scripts](../../scripts/debian/) | Validate the Debian baseline and check template readiness | 🟢 Operational |
+| [Hardware inventory](../../scripts/debian/debian-hardware-inventory.sh) | Reports a host's system, CPU, memory slots, disks and filesystems, as text or as Markdown for a Proxmox node's Notes | 🟢 Operational |
 | [Docker Compose configs](../../configs/docker/) | Service definitions as code for about 15 services, with secrets in local `.env` files kept out of Git | 🟢 Operational |
 | [Proxmox VM templates](../../docs/reference/proxmox/proxmox-debian-vm-template.md) | Debian, Windows Server 2025 and Windows 11 templates for repeatable VM builds, and the base for cloud-init and Terraform | 🟢 Operational |
 
