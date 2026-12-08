@@ -14,8 +14,12 @@ Folders added when the first script needs one:
 
 | Folder | For |
 |---|---|
-| `proxmox/` | Scripts that need Proxmox itself (`qm`, `pct`, `pvesh`) rather than plain Debian |
-| `windows/` | PowerShell for Windows and Microsoft 365 |
+| `proxmox/` | Scripts that need Proxmox itself (`qm`, `pct`, `pvesh`) rather than plain Debian: VM inventory, backup checks, template builds |
+| `windows/` | PowerShell for Windows. Prefixes separate the roles: `windows-server-` for server roles (AD, DNS, DHCP, Group Policy), `windows-client-` for endpoints (including scripts deployed through Intune), and `windows-` for scripts that work on both |
+| `graph/` | Microsoft Graph PowerShell for cloud administration: Entra ID users and groups, Intune devices and compliance |
+| `docker/` | Helpers that need Docker: Compose updates, volume backups, container health checks |
+
+Configuration as code isn't kept here. Ansible playbooks, Terraform or Bicep definitions and Kubernetes manifests get their own top-level folders when they're added, because tools apply them rather than people running them.
 
 ## Naming
 
