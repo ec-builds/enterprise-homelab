@@ -29,8 +29,50 @@ A script goes in the folder for the most specific platform it needs. A script th
 ## Adding a Script
 
 1. Put it in the folder for the platform it needs, with the matching prefix.
-2. Give it a header like the existing scripts: what it does, status, setup, usage.
+2. Start it with a header comment (below), so it can be understood at a glance without reading the code.
 3. Link to it from the project or reference doc where it's used.
+
+### Script Header
+
+Every script opens with a short comment block that answers: what is this, is it safe to run, and how do I use it. A few lines per section is enough. [`debian-hardware-inventory.sh`](./debian/debian-hardware-inventory.sh) is the model.
+
+| Section | What to write |
+|---|---|
+| Title and purpose | One or two sentences on what it does and where it runs |
+| Status | Tested where, or untested, so it's clear how far to trust it |
+| Changes made | Anything it installs, writes or changes, or "read-only" if nothing. Say if it asks first |
+| Sensitive output | Whether its output holds real hostnames, IPs, serials or keys, and where to keep it |
+| Requirements | Packages, permissions (root, admin) or modules it needs |
+| Setup | How to get it onto the machine and make it runnable |
+| Usage | The commands to run it, with each option on its own line |
+
+Template for a Bash script (PowerShell uses the same sections in a `<# ... #>` block; Python in the module docstring):
+
+```bash
+#!/usr/bin/env bash
+
+# ============================================================
+# <Title>
+# ============================================================
+#
+# <What it does and where it runs, in one or two sentences.>
+#
+# STATUS: <tested on ... | UNTESTED>
+#
+# CHANGES: <read-only | what it installs or changes; asks first?>
+#
+# OUTPUT: <safe to share | contains real hostnames/IPs/serials; keep private>
+#
+# Requires: <packages, root/admin, modules>
+#
+# Setup:
+#   <copy to the host, make executable>
+#
+# Usage:
+#   <command>              # <what this does>
+#   <command --option>     # <what this does>
+# ============================================================
+```
 
 ## Sanitization
 
