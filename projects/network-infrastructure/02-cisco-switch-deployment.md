@@ -218,6 +218,6 @@ Dedicated Management VLAN
 
 **Next Steps:**
 
-- Back up the configuration off the switch nightly (script in [`scripts/cisco-ios/`](../../scripts/cisco-ios/), not yet deployed)
+- Back up the configuration off the switch nightly (script in [`scripts/cisco/`](../../scripts/cisco/), not yet deployed)
 - Upgrade IOS from 15.2(2)E, released in 2014, to a current 15.2 release
 - Introduce VLAN segmentation after the firewall and supporting network infrastructure are ready
