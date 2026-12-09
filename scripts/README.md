@@ -32,21 +32,29 @@ A script goes in the folder for the most specific platform it needs. A script th
 2. Start it with a header comment (below), so it can be understood at a glance without reading the code.
 3. Link to it from the project or reference doc where it's used.
 
+If you move or rename a script, update the `curl` line in its header's Setup so it points to the new path.
+
 ### Script Header
 
 Every script opens with a short comment block that answers: what it does, what it changes, and how to run it. A few lines per section is enough. [`debian-hardware-inventory.sh`](./debian/debian-hardware-inventory.sh) is the model.
 
-| Section | What to write |
-|---|---|
-| Title and purpose | One or two sentences on what it does and where it runs |
-| Status | Tested where, or untested, so it's clear how far to trust it |
-| Changes made | Anything it installs, writes or changes, or "read-only" if nothing. Say if it asks first |
-| Sensitive output | Whether its output holds real hostnames, IPs, serials or keys, and where to keep it |
-| Requirements | Packages, permissions (root, admin) or modules it needs |
-| Setup | How to get it onto the machine and make it runnable |
-| Usage | The commands to run it, with each option on its own line |
+Every section is required, in this order. When a section has nothing to say, write the default rather than leaving it out, so a missing section never has to be guessed at.
 
-Template for a Bash script (PowerShell uses the same sections in a `<# ... #>` block; Python in the module docstring):
+| Section | What to write | If there's nothing to say |
+|---|---|---|
+| Overview | What it does and where it runs, in a few sentences | |
+| `STATUS:` | Where it was tested, with the month, such as `(2026-12)`, or `UNTESTED` | |
+| `Requires:` | Packages, root or admin rights, modules | |
+| `OUTPUT:` | What in the output is sensitive (real hostnames, IPs, serials, keys) and where to keep it | `no real details` |
+| `NOTE:` | Anything it installs, changes or deletes, any prompts, and any gotchas | `none` |
+| Setup | Step-by-step commands to copy it to the machine and make it runnable | |
+| Usage | The commands to run it, one per line, each with a short comment | |
+
+Labels for one-line flags are uppercase (`STATUS`, `OUTPUT`, `NOTE`); labels for blocks are title case (`Requires`, `Setup`, `Usage`).
+
+The `ci/` checks are the exception: GitHub Actions runs them, not a person, so they only need the overview, in the Python docstring.
+
+#### Bash
 
 ```bash
 #!/usr/bin/env bash
@@ -55,23 +63,68 @@ Template for a Bash script (PowerShell uses the same sections in a `<# ... #>` b
 # <Title>
 # ============================================================
 #
-# <What it does and where it runs, in one or two sentences.>
+# <What it does and where it runs, in a few sentences.>
 #
-# STATUS: <tested on ... | UNTESTED>
+# STATUS: <tested on ... (YYYY-MM) | UNTESTED>
 #
-# CHANGES: <read-only | what it installs or changes; asks first?>
+# Requires: <root (sudo), packages>
 #
-# OUTPUT: <no real details | contains real hostnames/IPs/serials; keep private>
+# OUTPUT: <no real details | what's sensitive and where to keep it>
 #
-# Requires: <packages, root/admin, modules>
+# NOTE: <none | what it installs, changes or deletes; prompts; gotchas>
 #
-# Setup:
-#   <copy to the host, make executable>
+# Setup (run once on the host):
+#   Copy the script to the host, for example from the public repo:
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/<folder>/<script>.sh
+#   or from your workstation:
+#     scp <script>.sh <user>@<host>:~/scripts/
+#
+#   Make it executable:
+#     chmod +x <script>.sh
 #
 # Usage:
-#   <command>              # <what this does>
-#   <command --option>     # <what this does>
+#   sudo ./<script>.sh              # <what this does>
+#   sudo ./<script>.sh --option     # <what this does>
 # ============================================================
+```
+
+#### PowerShell
+
+PowerShell scripts use PowerShell's own header format, comment-based help, so `Get-Help .\<script>.ps1` (with `-Examples` or `-Full`) shows it without opening the file. The same sections map onto its keywords:
+
+| Section | Keyword |
+|---|---|
+| Overview | `.SYNOPSIS` (one line) and `.DESCRIPTION` |
+| Usage | `.EXAMPLE`, one per command, with a line explaining it |
+| Options | `.PARAMETER`, one per option |
+| `STATUS`, `Requires`, `OUTPUT`, `NOTE`, Setup | Inside `.NOTES`, with the same labels |
+
+```powershell
+<#
+.SYNOPSIS
+    <What it does, in one line.>
+
+.DESCRIPTION
+    <What it does and where it runs, in a few sentences.>
+
+.PARAMETER <Name>
+    <What this option does.>
+
+.EXAMPLE
+    .\<script>.ps1 -WhatIf
+    <What this does.>
+
+.EXAMPLE
+    .\<script>.ps1
+    <What this does.>
+
+.NOTES
+    STATUS:   <tested on ... (YYYY-MM) | UNTESTED>
+    Requires: <modules, admin rights>
+    OUTPUT:   <no real details | what's sensitive and where to keep it>
+    NOTE:     <none | what it installs, changes or deletes; prompts; gotchas>
+    Setup:    <copy to the machine, then: Unblock-File .\<script>.ps1>
+#>
 ```
 
 ## Sanitization

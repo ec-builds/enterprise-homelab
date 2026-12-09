@@ -5,15 +5,24 @@
 # ============================================================
 #
 # Reports the system, CPU, memory slots, disks and local filesystems
-# of a physical host, as plain text or as Markdown for a Proxmox
-# node's Notes. Dell-friendly (adds a support link from the service
-# tag), but works on any vendor.
+# of a host, as plain text or as Markdown for a Proxmox node's Notes.
+# Run it on the physical host; inside a VM the hardware details are
+# virtual, and the report says so. Adds a Dell support link from the
+# service tag; works on any vendor.
 #
-# STATUS: tested on a Dell OptiPlex Proxmox VE host and a Debian 13 VM.
+# STATUS: tested on a Dell OptiPlex Proxmox VE host and a Debian 13 VM (2026-12).
 #
-# OUTPUT IS SENSITIVE: reports contain real hostnames, IP addresses,
-# serial numbers and service tags. Keep them in Proxmox Notes or a
-# private folder; never commit a report to the public repository.
+# Requires: root (sudo), dmidecode, lsblk, lscpu, free, df
+#
+# OUTPUT: contains real hostnames, IP addresses, serial numbers and
+# service tags. Keep reports in Proxmox Notes or a private folder;
+# never commit one to the public repository.
+#
+# NOTE: the script needs dmidecode to read hardware details. If it isn't
+# installed, the script asks before installing it with apt. Answer no
+# (or don't run the script) if you don't want it installed; the script
+# then exits without changing anything. To install it yourself first:
+#     sudo apt install dmidecode
 #
 # Setup (run once on the host):
 #   Copy the script to the host, for example from the public repo:
@@ -24,21 +33,10 @@
 #   Make it executable:
 #     chmod +x debian-hardware-inventory.sh
 #
-# NOTE: the script needs dmidecode to read hardware details. If it isn't
-# installed, the script asks before installing it with apt. Answer no
-# (or don't run the script) if you don't want it installed; the script
-# then exits without changing anything. To install it yourself first:
-#     sudo apt install dmidecode
-#
 # Usage:
 #   sudo ./debian-hardware-inventory.sh               # plain-text report
-#   sudo ./debian-hardware-inventory.sh --md          # Markdown (paste into Proxmox node Notes)
+#   sudo ./debian-hardware-inventory.sh --md          # Markdown for Proxmox node Notes
 #   sudo ./debian-hardware-inventory.sh --md -o FILE  # also save the report to FILE
-#
-# Run it on the physical host. Inside a VM or container the hardware
-# details are virtual, and the report says so.
-#
-# Requires: dmidecode, lsblk, lscpu, free, df
 # ============================================================
 
 set -euo pipefail
