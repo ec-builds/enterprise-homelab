@@ -6,7 +6,7 @@ Scripts used to build, check and run the lab. Each script has a header with what
 
 | Folder | What's in it |
 |---|---|
-| [`debian/`](./debian/) | Scripts for Debian hosts and VMs, including Proxmox VE hosts (Proxmox is built on Debian): health checks, baseline checks and hardware inventory |
+| [`debian/`](./debian/) | Scripts for Debian hosts and VMs, including Proxmox VE hosts (Proxmox is built on Debian): quick and full health checks, baseline checks and hardware inventory |
 | [`cisco/`](./cisco/) | Scripts for Cisco IOS devices. They run on a Linux host and connect to the device over SSH, with systemd units where they run on a schedule |
 | [`ci/`](./ci/) | Repository checks run by GitHub Actions on every push, not admin scripts |
 
