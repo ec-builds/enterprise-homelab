@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# Debian Health Check
+# Debian Quick Health Check
 # ============================================================
 #
-# Checks the health of a Debian host or VM. Run it after the Debian
-# baseline build, before roles, services or applications are deployed,
-# and any time afterwards to confirm the machine is healthy. Checks:
+# A quick health check of a Debian host or VM: the basics that show
+# the machine is working. Run it after the Debian baseline build, before
+# roles, services or applications are deployed, and after changes.
+# Deeper checks (disk health, all filesystems, load, pending reboots)
+# belong in a full health check. Checks:
 #   - Required baseline packages
 #   - System identity and resources
 #   - Storage and SMART visibility
@@ -32,20 +34,20 @@
 #
 # Setup (run once on the Debian host):
 #   Copy the script to the host, for example from the public repo:
-#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-health-check.sh
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-quick-health-check.sh
 #   or from your workstation:
-#     scp debian-health-check.sh <user>@<host>:~/scripts/
+#     scp debian-quick-health-check.sh <user>@<host>:~/scripts/
 #
 #   Make it executable:
-#     chmod +x debian-health-check.sh
+#     chmod +x debian-quick-health-check.sh
 #
 #   If it was edited on Windows and fails with "bad interpreter" or
 #   "$'\r': command not found", strip the Windows line endings:
-#     sed -i 's/\r$//' debian-health-check.sh
+#     sed -i 's/\r$//' debian-quick-health-check.sh
 #
 # Usage:
-#   sudo ./debian-health-check.sh         # run all checks
-#   sudo bash debian-health-check.sh      # same, without chmod +x
+#   sudo ./debian-quick-health-check.sh         # run all checks
+#   sudo bash debian-quick-health-check.sh      # same, without chmod +x
 # ============================================================
 
 set -u
@@ -157,7 +159,7 @@ SMART_DEVICES="$(
 # ------------------------------------------------------------
 
 echo "========================================"
-echo " Debian Initial Validation"
+echo " Debian Quick Health Check"
 echo "========================================"
 echo
 
