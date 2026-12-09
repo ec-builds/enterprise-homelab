@@ -34,7 +34,7 @@ A script goes in the folder for the most specific platform it needs. A script th
 
 ### Script Header
 
-Every script opens with a short comment block that answers: what is this, is it safe to run, and how do I use it. A few lines per section is enough. [`debian-hardware-inventory.sh`](./debian/debian-hardware-inventory.sh) is the model.
+Every script opens with a short comment block that answers: what it does, what it changes, and how to run it. A few lines per section is enough. [`debian-hardware-inventory.sh`](./debian/debian-hardware-inventory.sh) is the model.
 
 | Section | What to write |
 |---|---|
@@ -61,7 +61,7 @@ Template for a Bash script (PowerShell uses the same sections in a `<# ... #>` b
 #
 # CHANGES: <read-only | what it installs or changes; asks first?>
 #
-# OUTPUT: <safe to share | contains real hostnames/IPs/serials; keep private>
+# OUTPUT: <no real details | contains real hostnames/IPs/serials; keep private>
 #
 # Requires: <packages, root/admin, modules>
 #
