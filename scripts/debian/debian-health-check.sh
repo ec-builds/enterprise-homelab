@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# Debian Initial Validation
+# Debian Health Check
 # ============================================================
 #
-# Validates a Debian baseline installation before additional system
-# roles, services or applications are deployed. Run it after the
-# Debian baseline build is complete. Checks:
+# Checks the health of a Debian host or VM. Run it after the Debian
+# baseline build, before roles, services or applications are deployed,
+# and any time afterwards to confirm the machine is healthy. Checks:
 #   - Required baseline packages
 #   - System identity and resources
 #   - Storage and SMART visibility
@@ -32,20 +32,20 @@
 #
 # Setup (run once on the Debian host):
 #   Copy the script to the host, for example from the public repo:
-#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-initial-validation.sh
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-health-check.sh
 #   or from your workstation:
-#     scp debian-initial-validation.sh <user>@<host>:~/scripts/
+#     scp debian-health-check.sh <user>@<host>:~/scripts/
 #
 #   Make it executable:
-#     chmod +x debian-initial-validation.sh
+#     chmod +x debian-health-check.sh
 #
 #   If it was edited on Windows and fails with "bad interpreter" or
 #   "$'\r': command not found", strip the Windows line endings:
-#     sed -i 's/\r$//' debian-initial-validation.sh
+#     sed -i 's/\r$//' debian-health-check.sh
 #
 # Usage:
-#   sudo ./debian-initial-validation.sh         # run all checks
-#   sudo bash debian-initial-validation.sh      # same, without chmod +x
+#   sudo ./debian-health-check.sh         # run all checks
+#   sudo bash debian-health-check.sh      # same, without chmod +x
 # ============================================================
 
 set -u
