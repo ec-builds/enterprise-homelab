@@ -15,9 +15,9 @@
 # then a "needs attention" list with the command to look closer.
 # For a fast post-build check, use debian-quick-health-check.sh.
 #
-# STATUS: tested on a Debian 13 VM and a Proxmox VE host (2026-12). The
-# SATA attribute checks and the standby handling are checked with sample
-# data only; confirm them on the next run on a host with SATA drives.
+# STATUS: tested on a Debian 13 VM and a Proxmox VE host with SATA and
+# NVMe SSDs (2026-12). Standby handling for hard drives is checked with
+# sample data only; confirm it on the first host with hard drives.
 #
 # Requires: root (sudo). Optional, used when present: smartmontools
 # (SMART checks), bind9-dnsutils (per-server DNS checks), curl or wget
