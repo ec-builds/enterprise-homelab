@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the switch running configuration
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=netbackup
+Group=netbackup
+EnvironmentFile=-/etc/default/cisco-config-backup
+ExecStart=/usr/local/bin/cisco-config-backup.sh

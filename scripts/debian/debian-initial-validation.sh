@@ -4,10 +4,9 @@
 # Debian Initial Validation
 # ============================================================
 #
-# Validates a Debian baseline installation before additional
-# system roles, services, or applications are deployed.
-#
-# Checks:
+# Validates a Debian baseline installation before additional system
+# roles, services or applications are deployed. Run it after the
+# Debian baseline build is complete. Checks:
 #   - Required baseline packages
 #   - System identity and resources
 #   - Storage and SMART visibility
@@ -16,6 +15,20 @@
 #   - Time synchronization
 #   - Systemd service health
 #   - APT sources, repository access, and available updates
+#
+# STATUS: in use on the lab's Debian 13 VMs (2026-11).
+#
+# Requires: root (sudo) for the SMART and APT repository checks; they
+# report failures without it. Missing baseline packages are reported,
+# not required.
+#
+# OUTPUT: contains environment-specific details such as hostnames,
+# IP addresses, gateways and repository URLs. Keep it on the host or
+# in a private folder; never commit it to the public repository.
+#
+# NOTE: runs apt-get update to check repository access, which refreshes
+# the package lists. Nothing is installed or upgraded; available
+# upgrades are only simulated and listed.
 #
 # Setup (run once on the Debian host):
 #   Copy the script to the host, for example from the public repo:
@@ -31,19 +44,8 @@
 #     sed -i 's/\r$//' debian-initial-validation.sh
 #
 # Usage:
-#   sudo ./debian-initial-validation.sh
-#
-#   Without chmod +x, run it through bash instead:
-#     sudo bash debian-initial-validation.sh
-#
-#   Run it with sudo. The SMART and APT repository checks need root
-#   and report failures without it.
-#
-# Note:
-#   Runtime output may contain environment-specific information
-#   such as hostnames, IP addresses, gateways, and repository URLs.
-#
-# Intended to be run after the Debian baseline build is complete.
+#   sudo ./debian-initial-validation.sh         # run all checks
+#   sudo bash debian-initial-validation.sh      # same, without chmod +x
 # ============================================================
 
 set -u

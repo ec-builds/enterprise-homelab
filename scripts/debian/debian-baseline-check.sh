@@ -4,31 +4,8 @@
 # Debian Baseline & Template Readiness Check
 # ============================================================
 #
-# Validates the standard Debian baseline and optionally performs
-# template-specific readiness checks.
-#
-# Setup (run once on the Debian host):
-#   Copy the script to the host, for example from the public repo:
-#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-baseline-check.sh
-#   or from your workstation:
-#     scp debian-baseline-check.sh <user>@<host>:~/scripts/
-#
-#   Make it executable:
-#     chmod +x debian-baseline-check.sh
-#
-#   If it was edited on Windows and fails with "bad interpreter" or
-#   "$'\r': command not found", strip the Windows line endings:
-#     sed -i 's/\r$//' debian-baseline-check.sh
-#
-# Usage:
-#   sudo ./debian-baseline-check.sh
-#   sudo ./debian-baseline-check.sh --template
-#   ./debian-baseline-check.sh --help
-#
-#   Without chmod +x, run it through bash instead:
-#     sudo bash debian-baseline-check.sh
-#
-#   Root (sudo) is required for the checks. --help does not need it.
+# Validates the standard Debian baseline, and with --template also
+# checks that a VM is ready to become a Proxmox template.
 #
 # Baseline mode validates:
 #   - Debian version and architecture
@@ -49,6 +26,37 @@
 #   - SSH host keys
 #   - D-Bus machine ID
 #   - Additional persistent mounts
+#
+# STATUS: in use on the lab's Debian 13 VMs and templates (2026-11).
+#
+# Requires: root (sudo) for the checks; --help does not need it.
+#
+# OUTPUT: contains environment-specific details such as hostnames and
+# IP addresses. Keep it on the host or in a private folder; never
+# commit it to the public repository.
+#
+# NOTE: runs apt-get update to check repository access, which refreshes
+# the package lists. Nothing is installed or upgraded, and template mode
+# only checks; it doesn't reset machine IDs or SSH host keys.
+#
+# Setup (run once on the Debian host):
+#   Copy the script to the host, for example from the public repo:
+#     curl -fsSLO https://raw.githubusercontent.com/ec-builds/enterprise-homelab/main/scripts/debian/debian-baseline-check.sh
+#   or from your workstation:
+#     scp debian-baseline-check.sh <user>@<host>:~/scripts/
+#
+#   Make it executable:
+#     chmod +x debian-baseline-check.sh
+#
+#   If it was edited on Windows and fails with "bad interpreter" or
+#   "$'\r': command not found", strip the Windows line endings:
+#     sed -i 's/\r$//' debian-baseline-check.sh
+#
+# Usage:
+#   sudo ./debian-baseline-check.sh              # baseline checks
+#   sudo ./debian-baseline-check.sh --template   # baseline plus template readiness
+#   ./debian-baseline-check.sh --help            # options
+#   sudo bash debian-baseline-check.sh           # without chmod +x
 # ============================================================
 
 set -u
